@@ -218,3 +218,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Phase 2 RAG: raw MITRE STIX bundle and generated vector indexes stay local
+data/mitre/raw/
+data/mitre/index/
