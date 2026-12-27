@@ -370,6 +370,7 @@ def evaluate_single_incident(
     # Kill-chain hypothesis reconstruction
     prepared = _normalize_events_for_pipeline(events)
     hypothesis = build_hypothesis(prepared)
+    hypothesis.setdefault("case_id", case_id)
     claims = _hypothesis_to_claims(hypothesis)
 
     # Verification across claim verifier + semantic verifier modes

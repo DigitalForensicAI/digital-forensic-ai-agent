@@ -20,7 +20,7 @@ if __package__ in (None, ""):
 
 from src.evaluation.metrics import (
     compute_adversarial_metrics,
-    compute_grounding_metrics,
+    compute_grounding_metrics as _base_compute_grounding_metrics,
     compute_mitre_metrics,
 )
 
@@ -226,16 +226,39 @@ def _compute_labeled_accuracy(
     }
 
 
+def _normalize_verified_payload(verified_data: Dict[str, Any]) -> Dict[str, Any]:
+    """Ensure stage entries expose artifact_ids/claim aliases for grounding metrics."""
+    if not isinstance(verified_data, dict) or "stages" not in verified_data:
+        return verified_data
+    normalized_stages = []
+    for stage in verified_data.get("stages") or []:
+        if not isinstance(stage, dict):
+            continue
+        s = dict(stage)
+        if not s.get("artifact_ids") and s.get("supporting_artifact_ids") is not None:
+            s["artifact_ids"] = s.get("supporting_artifact_ids") or []
+        if not s.get("claim") and s.get("narrative") is not None:
+            s["claim"] = s.get("narrative", "")
+        normalized_stages.append(s)
+    return {**verified_data, "stages": normalized_stages}
+
+
+def compute_grounding_metrics(verified_data: Dict[str, Any]) -> Dict[str, Any]:
+    """Compute grounding metrics with support for both artifact_ids and supporting_artifact_ids."""
+    return _base_compute_grounding_metrics(_normalize_verified_payload(verified_data))
+
+
 def compute_verifier_metrics(
     verified_data: Dict[str, Any],
     expected_valid: Optional[List[bool]] = None,
 ) -> Dict[str, Any]:
     """Summarize verdict distribution, grounding metrics, parameter checks, and optional accuracy."""
-    entries = verified_data.get("claims")
+    normalized_data = _normalize_verified_payload(verified_data)
+    entries = normalized_data.get("claims")
     if not isinstance(entries, list):
-        entries = verified_data.get("stages") or []
+        entries = normalized_data.get("stages") or []
 
-    grounding = compute_grounding_metrics(verified_data)
+    grounding = compute_grounding_metrics(normalized_data)
     verdicts = [_normalize_verdict(e) for e in entries if isinstance(e, dict)]
 
     grounded_count = sum(1 for v in verdicts if v == "grounded")
@@ -292,9 +315,10 @@ def evaluate_incident(
     adversarial_data: Optional[Union[Dict[str, Any], List[Dict[str, Any]]]] = None,
 ) -> Dict[str, Any]:
     """Build a complete metric bundle for one evaluated incident."""
+    normalized_verified = _normalize_verified_payload(verified_data)
     correlation = compute_correlation_metrics(correlations_data, ground_truth_data)
-    grounding = compute_grounding_metrics(verified_data)
-    verifier = compute_verifier_metrics(verified_data, expected_valid=expected_valid)
+    grounding = compute_grounding_metrics(normalized_verified)
+    verifier = compute_verifier_metrics(normalized_verified, expected_valid=expected_valid)
     adversarial = (
         compute_adversarial_metrics(adversarial_data)
         if adversarial_data is not None

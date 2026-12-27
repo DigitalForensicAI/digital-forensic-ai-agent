@@ -1,0 +1,2 @@
+incident_id,architecture,events,detected_vs_expected,precision,recall,f1_score,rag_only_hits,claim_grounding,lexical_grounding,semantic_grounding,semantic_available,verdicts_gmu,probe_accuracy,probe_catch_rate
+incident_01,sequential_pipeline,15,11/11,1.0,1.0,1.0,0,1.0,0.333,0.333,False,6/0/0,1.0,1.0

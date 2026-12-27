@@ -18,6 +18,12 @@ from experiments.run_all_incidents import (
     evaluate_single_incident,
     run_all_incidents,
 )
+from experiments.summary_table import (
+    build_summary_rows,
+    load_incident_results,
+    render_markdown_table,
+    write_csv,
+)
 
 
 class TestExperimentsMetrics(unittest.TestCase):
@@ -200,7 +206,91 @@ class TestRunAllIncidents(unittest.TestCase):
         self.assertEqual(res["correlation"]["recall"], 1.0)
         self.assertEqual(res["correlation"]["f1_score"], 1.0)
         self.assertEqual(res["verifiers"]["claim_verifier"]["grounding_score"], 1.0)
+        self.assertEqual(res["verifiers"]["semantic_lexical"]["citation_validity_rate"], 1.0)
         self.assertEqual(res["verifier_probe"]["claim_verifier"]["verifier_accuracy"], 1.0)
+
+
+class TestSummaryTable(unittest.TestCase):
+    def test_summary_table_renders_multi_incident_markdown_and_csv(self):
+        sample_results = [
+            {
+                "incident_id": "incident_01",
+                "architecture": "sequential_pipeline",
+                "pipeline_stats": {"total_events": 15},
+                "correlation": {
+                    "ground_truth_available": True,
+                    "precision": 1.0,
+                    "recall": 1.0,
+                    "f1_score": 1.0,
+                    "true_positives": 11,
+                    "fp_techniques": [],
+                    "fn_techniques": [],
+                    "detected_techniques": ["T1059.001"],
+                    "expected_techniques": ["T1059.001"],
+                    "breakdown": {"retrieval_only_techniques": []},
+                },
+                "verifiers": {
+                    "claim_verifier": {
+                        "grounding_score": 1.0,
+                        "verdict_counts": {"grounded": 6, "mismatched": 0, "unsupported": 0},
+                    },
+                    "semantic_lexical": {"grounding_score": 0.333},
+                    "semantic_embedding": {"grounding_score": 1.0, "semantic_available": True},
+                },
+                "verifier_probe": {
+                    "claim_verifier": {"verifier_accuracy": 1.0, "catch_rate": 1.0}
+                },
+            },
+            {
+                "incident_id": "incident_02",
+                "architecture": "sequential_pipeline",
+                "pipeline_stats": {"total_events": 10},
+                "correlation": {
+                    "ground_truth_available": False,
+                    "precision": None,
+                    "recall": None,
+                    "f1_score": None,
+                    "detected_techniques": ["T1059.001"],
+                    "expected_techniques": [],
+                    "breakdown": {"retrieval_only_techniques": ["T1082"]},
+                },
+                "verifiers": {
+                    "claim_verifier": {
+                        "grounding_score": 0.5,
+                        "verdict_counts": {"grounded": 1, "mismatched": 1, "unsupported": 0},
+                    },
+                    "semantic_lexical": {"grounding_score": 0.5},
+                    "semantic_embedding": {"grounding_score": 0.5, "semantic_available": False},
+                },
+                "verifier_probe": {
+                    "claim_verifier": {"verifier_accuracy": 0.8, "catch_rate": 1.0}
+                },
+            },
+        ]
+
+        with tempfile.TemporaryDirectory() as tmp:
+            res_dir = Path(tmp) / "results"
+            res_dir.mkdir()
+            for r in sample_results:
+                with open(res_dir / f"{r['incident_id']}.json", "w", encoding="utf-8") as f:
+                    json.dump(r, f)
+
+            loaded = load_incident_results(str(res_dir))
+            self.assertEqual([r["incident_id"] for r in loaded], ["incident_01", "incident_02"])
+
+            rows = build_summary_rows(loaded)
+            self.assertEqual(rows[1]["rag_only_hits"], 1)
+            self.assertIn("(fallback)", rows[1]["semantic_display"])
+
+            md = render_markdown_table(loaded)
+            self.assertIn("| incident_01 |", md)
+            self.assertIn("| incident_02 |", md)
+            self.assertIn("| **Mean** |", md)
+
+            csv_path = Path(tmp) / "summary.csv"
+            write_csv(loaded, str(csv_path))
+            self.assertTrue(csv_path.exists())
+            self.assertIn("incident_02", csv_path.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
