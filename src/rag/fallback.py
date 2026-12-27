@@ -21,17 +21,23 @@ Behaviour, per event:
 
 Why a threshold, and why a high one: retrieval always returns a nearest
 technique, even for notepad.exe. Its score says how close the event text is to
-a technique description, not whether the event is malicious. The defaults were
-set above the highest score any benign probe event reached
-(data/samples/rag_benign_probes.json); experiments/e_rag_coverage.py sweeps the
-threshold and reports the trade-off.
+a technique description, not whether the event is malicious, and benign events
+overlap with true hits in score. experiments/e_rag_coverage.py sweeps the
+threshold against leave-one-technique-out recovery and the synthetic benign
+probes (data/samples/rag_benign_probes.json); see its result JSON for the
+trade-off. Retrieval-sourced techniques are therefore suggestions for an
+analyst, labelled as such, not detections.
 """
 from src.rag.retrieve import event_to_query, get_index, retrieve
 from src.rag.technique_index import DEFAULT_MODEL
 
 # Top-1 score needed to assign a retrieval-sourced technique, per backend.
-# hybrid: calibrated on incident_01 + the benign probes (max benign 0.866).
-# dense / tfidf: same procedure, see experiments/results/e_rag_coverage.json.
+# hybrid: lowest threshold with full assignment precision in the incident_01
+#   leave-one-out sweep (1/15 benign probes still assigned).
+# tfidf: no threshold both recovers techniques and keeps benign probes clean;
+#   0.30 keeps false positives to 1/15 and recovers nothing on incident_01.
+# dense: not swept separately (hybrid is the default when Ollama is up).
+# Numbers: experiments/results/e_rag_coverage.json.
 DEFAULT_THRESHOLDS = {"hybrid": 0.90, "dense": 0.72, "tfidf": 0.30}
 
 # Retrieval-sourced techniques never outrank rule-sourced ones (0.75-0.95).
