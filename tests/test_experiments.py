@@ -1,7 +1,10 @@
 """Unit tests for Phase 2 multi-dataset evaluation modules (Devkrishna)."""
 
 import json
+import os
+import tempfile
 import unittest
+from pathlib import Path
 
 from experiments.metrics import (
     compute_correlation_metrics,
@@ -9,6 +12,11 @@ from experiments.metrics import (
     evaluate_incident,
     extract_correlation_breakdown,
     extract_detected_techniques,
+)
+from experiments.run_all_incidents import (
+    discover_incidents,
+    evaluate_single_incident,
+    run_all_incidents,
 )
 
 
@@ -139,6 +147,60 @@ class TestExperimentsMetrics(unittest.TestCase):
         self.assertEqual(bundle["correlation"]["f1_score"], 1.0)
         self.assertEqual(bundle["verifier"]["verifier_accuracy"], 1.0)
         self.assertEqual(bundle["adversarial"]["verifier_catch_rate"], 1.0)
+
+
+class TestRunAllIncidents(unittest.TestCase):
+    def test_discover_incidents_finds_incident_01_and_pairs_ground_truth(self):
+        incidents = discover_incidents("data/samples")
+        ids = [i["incident_id"] for i in incidents]
+        self.assertIn("incident_01", ids)
+        inc01 = next(i for i in incidents if i["incident_id"] == "incident_01")
+        self.assertTrue(inc01["correlations_path"].endswith("correlations_incident_01.json"))
+        self.assertTrue(inc01["ground_truth_path"].endswith("incident_01_ground_truth.json"))
+
+    def test_run_all_incidents_handles_multi_incident_temp_dir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            samples = Path(tmp) / "samples"
+            results = Path(tmp) / "results"
+            samples.mkdir()
+
+            # Synthetic list-formatted incident_02 without ground truth
+            inc2_events = [
+                {
+                    "artifact_id": "evt_00001",
+                    "timestamp": "2024-03-01T10:00:00Z",
+                    "event_type": "process_creation",
+                    "actor": "user2",
+                    "object": "powershell.exe",
+                    "command": "powershell.exe -enc AAAA",
+                    "raw": "1,2024-03-01T10:00:00Z,HOST2,Sysmon,1,powershell.exe",
+                    "suspicious": True,
+                    "technique_id": "T1059.001",
+                    "technique_name": "PowerShell",
+                    "confidence": "high",
+                    "mitre": [{"technique_id": "T1059.001", "name": "PowerShell"}],
+                }
+            ]
+            with open(samples / "correlations_incident_02.json", "w", encoding="utf-8") as f:
+                json.dump(inc2_events, f)
+
+            out = run_all_incidents(samples_dir=str(samples), results_dir=str(results))
+            self.assertEqual(len(out), 1)
+            self.assertEqual(out[0]["incident_id"], "incident_02")
+            self.assertFalse(out[0]["correlation"]["ground_truth_available"])
+            self.assertIsNone(out[0]["correlation"]["precision"])
+            self.assertTrue((results / "incident_02.json").exists())
+            self.assertEqual(out[0]["verifier_probe"]["claim_verifier"]["catch_rate"], 1.0)
+
+    def test_evaluate_incident_01_end_to_end(self):
+        incidents = discover_incidents("data/samples", selected_ids=["incident_01"])
+        self.assertEqual(len(incidents), 1)
+        res = evaluate_single_incident(incidents[0])
+        self.assertEqual(res["correlation"]["precision"], 1.0)
+        self.assertEqual(res["correlation"]["recall"], 1.0)
+        self.assertEqual(res["correlation"]["f1_score"], 1.0)
+        self.assertEqual(res["verifiers"]["claim_verifier"]["grounding_score"], 1.0)
+        self.assertEqual(res["verifier_probe"]["claim_verifier"]["verifier_accuracy"], 1.0)
 
 
 if __name__ == "__main__":
