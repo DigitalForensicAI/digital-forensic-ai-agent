@@ -4,6 +4,8 @@ import os
 import re
 
 from src.graph.provenance import load_events
+# Phase 2: local, offline embeddings for semantic relevance (same Ollama stack).
+from src.ai.embed_provider import semantic_similarity, EmbeddingUnavailable
 
 
 # Words too common to count as evidence of relevance
@@ -12,6 +14,19 @@ STOP = {
     "were", "ran", "a", "via", "using", "used", "that", "this", "at", "by",
     "from", "is", "are", "actor", "adversary", "performed", "executed",
 }
+
+# Phase 2: semantic relevance threshold. A cited event supports a claim
+# semantically when the cosine similarity of their embeddings is >= this.
+#
+# This value is NOT arbitrary. On incident_01 with nomic-embed-text, the
+# separation experiment (experiments/e_semantic_separation.py) measured:
+#     true kill-chain stages:  semantic similarity 0.63 - 0.75
+#     fabricated stages:       semantic similarity 0.00 - 0.52
+# a clean gap between 0.52 and 0.63. The threshold is chosen inside that gap,
+# so true stages ground and fabrications (fake id, mismatched evidence, and the
+# quantitative overclaim) are rejected. Re-measure the gap if the embedding
+# model or the data changes.
+SEMANTIC_THRESHOLD = 0.60
 
 
 def tokenize(text):
@@ -33,9 +48,17 @@ def tokenize(text):
     }
 
 
-def event_text(e):
-    """The words that describe an event: what it did, to what, with what."""
+def event_text_tokens(e):
+    """The words that describe an event: what it did, to what, with what.
 
+    (Renamed from event_text to event_text_tokens to avoid the name clash the
+    old file had; event_text_str below returns the raw string for embeddings.)
+    """
+    return tokenize(event_text_str(e))
+
+
+def event_text_str(e):
+    """The event's descriptive text as a single string (used for embeddings)."""
     parts = [
         e.get("actor", ""),
         e.get("object", ""),
@@ -44,41 +67,23 @@ def event_text(e):
         e.get("src_ip", ""),
         e.get("dst_ip", ""),
         e.get("technique_name", ""),
-        e.get("reason", "")
+        e.get("reason", ""),
     ]
-
-    def event_text(e):
-        parts = [
-            e.get("actor", ""),
-            e.get("object", ""),
-            e.get("event_type", ""),
-            e.get("command", ""),
-            e.get("src_ip", ""),
-            e.get("dst_ip", ""),
-            e.get("technique_name", ""),
-            e.get("reason", "")
-    ]
-
-    return tokenize(" ".join(str(p) for p in parts))
-    return tokenize(" ".join(str(p) for p in parts))
+    return " ".join(str(p) for p in parts)
 
 
 def build_event_index(events):
-    """artifact_id -> its descriptive word set, plus the set of all real IDs."""
-
+    """artifact_id -> (word set, raw text), plus the set of all real IDs."""
     index = {
-        e["artifact_id"]: event_text(e)
+        e["artifact_id"]: (event_text_tokens(e), event_text_str(e))
         for e in events
     }
-
     real_ids = set(index.keys())
-
     return index, real_ids
 
 
 def relevance(claim_words, cited_event_words):
-    """Fraction of claim words supported by the cited event (0..1)."""
-
+    """Lexical relevance: fraction of claim words supported by the event (0..1)."""
     if not claim_words:
         return 0.0
 
@@ -91,67 +96,102 @@ def relevance(claim_words, cited_event_words):
 
     return len(overlap) / len(claim_words)
 
-def verify(reconstruction, events, relevance_threshold=0.30):
-    index, real_ids = build_event_index(events)
 
+def semantic_relevance(claim_text, cited_event_str):
+    """Phase 2: semantic relevance in [0,1] via local embeddings.
+
+    Cosine similarity is in [-1, 1]; we clamp negatives to 0 so it reads like
+    the lexical score. Raises EmbeddingUnavailable if Ollama is unreachable, so
+    verify() can fall back to lexical.
+    """
+    sim = semantic_similarity(claim_text, cited_event_str)
+    return max(0.0, sim)
+
+
+def verify(reconstruction, events, relevance_threshold=0.30,
+           mode="lexical", semantic_threshold=SEMANTIC_THRESHOLD):
+    """Verify every claim in a reconstruction.
+
+    mode:
+      "lexical"  -> Review 2 behaviour (keyword overlap). Default; unchanged.
+      "semantic" -> Phase 2: a claim is grounded only if its best cited event
+                    supports it SEMANTICALLY (embedding cosine >= semantic_threshold).
+                    This catches topically-correct overclaims that lexical passes.
+      "hybrid"   -> grounded if EITHER lexical >= relevance_threshold OR semantic
+                    >= semantic_threshold (most permissive).
+
+    If embeddings are unavailable, semantic/hybrid fall back to lexical and the
+    result records semantic_available=False so the run stays honest.
+    """
+    index, real_ids = build_event_index(events)
     stages = reconstruction.get("stages", [])
+
+    use_semantic = mode in ("semantic", "hybrid")
+    semantic_available = True
 
     checked = []
     grounded = 0
 
     for s in stages:
-        cited = s.get("artifact_ids", [])
-        claim_words = tokenize(s.get("claim", ""))
+        # Read the real reconstruction shape, with fallbacks so either schema works:
+        #   claim text:   "narrative"  (real)  or "claim"
+        #   cited ids:    "supporting_artifact_ids" (real) or "artifact_ids"
+        cited = s.get("supporting_artifact_ids", s.get("artifact_ids", []))
+        claim_text = s.get("narrative", s.get("claim", ""))
+        claim_words = tokenize(claim_text)
 
-        # Check whether every cited artifact actually exists.
-        missing = [
-            aid
-            for aid in cited
-            if aid not in real_ids
-        ]
+        # Existence check (unchanged).
+        missing = [aid for aid in cited if aid not in real_ids]
 
-        # Relevance:
-        # Calculate relevance for each existing cited event
-        # and use the best score.
-        rel_scores = [
-            relevance(claim_words, index[aid])
-            for aid in cited
-            if aid in real_ids
-        ]
-
+        # --- lexical relevance (combined event words, as before) ---
         combined_event_words = set()
-
         for aid in cited:
             if aid in index:
-                combined_event_words.update(index[aid])
-
+                combined_event_words.update(index[aid][0])
         best_rel = relevance(claim_words, combined_event_words)
 
-        # Classification
+        # --- semantic relevance (best over cited events) ---
+        best_sem = None
+        if use_semantic and semantic_available:
+            sems = []
+            for aid in cited:
+                if aid in index:
+                    try:
+                        sems.append(semantic_relevance(claim_text, index[aid][1]))
+                    except EmbeddingUnavailable:
+                        semantic_available = False
+                        break
+            if semantic_available:
+                best_sem = max(sems) if sems else 0.0
+
+        # --- classification ---
         if missing or not cited:
             status = "unsupported"
-
-        elif best_rel >= relevance_threshold:
-            status = "grounded"
-            grounded += 1
-
         else:
-            status = "weak"
+            if mode == "lexical" or not semantic_available:
+                is_grounded = best_rel >= relevance_threshold
+            elif mode == "semantic":
+                is_grounded = (best_sem is not None and best_sem >= semantic_threshold)
+            else:  # hybrid
+                is_grounded = (best_rel >= relevance_threshold) or \
+                              (best_sem is not None and best_sem >= semantic_threshold)
+
+            if is_grounded:
+                status = "grounded"
+                grounded += 1
+            else:
+                status = "weak"
 
         checked.append({
             **s,
             "status": status,
             "missing_ids": missing,
             "relevance": round(best_rel, 2),
+            "semantic": round(best_sem, 2) if best_sem is not None else None,
         })
 
     total = len(stages)
-
-    score = (
-        round(grounded / total, 3)
-        if total
-        else 0.0
-    )
+    score = round(grounded / total, 3) if total else 0.0
 
     return {
         **reconstruction,
@@ -159,24 +199,21 @@ def verify(reconstruction, events, relevance_threshold=0.30):
         "grounding_score": score,
         "grounded_claims": grounded,
         "total_claims": total,
-        "flagged": [
-            c["claim"]
-            for c in checked
-            if c["status"] != "grounded"
-        ],
+        "mode": mode,
+        "semantic_available": semantic_available if use_semantic else None,
+        "flagged": [c.get("narrative", c.get("claim", c.get("tactic", ""))) for c in checked if c["status"] != "grounded"],
     }
 
 
-def run(correlations_path, reconstruction_path):
+def run(correlations_path, reconstruction_path, mode="lexical"):
     _, events = load_events(correlations_path)
 
     with open(reconstruction_path) as f:
         reconstruction = json.load(f)
 
-    result = verify(reconstruction, events)
+    result = verify(reconstruction, events, mode=mode)
 
     os.makedirs("output", exist_ok=True)
-
     with open("output/verified.json", "w") as f:
         json.dump(result, f, indent=2)
 
@@ -184,37 +221,31 @@ def run(correlations_path, reconstruction_path):
 
 
 if __name__ == "__main__":
-    corr = (
-        sys.argv[1]
-        if len(sys.argv) > 1
-        else "data/samples/correlations.json"
-    )
+    corr = sys.argv[1] if len(sys.argv) > 1 else "data/samples/correlations.json"
+    rec = sys.argv[2] if len(sys.argv) > 2 else "output/hypothesis.json"
+    # optional 3rd arg: mode (lexical | semantic | hybrid)
+    mode = sys.argv[3] if len(sys.argv) > 3 else "lexical"
 
-    rec = (
-        sys.argv[2]
-        if len(sys.argv) > 2
-        else "output/hypothesis.json"
-    )
+    result = run(corr, rec, mode=mode)
 
-    result = run(corr, rec)
-
+    sem_note = "" if result.get("semantic_available") in (None, True) \
+        else "  [semantic unavailable -> lexical fallback]"
     print(
         f"grounding score: {result['grounding_score']} "
-        f"({result['grounded_claims']}/{result['total_claims']} grounded)"
+        f"({result['grounded_claims']}/{result['total_claims']} grounded) "
+        f"[mode={result['mode']}]{sem_note}"
     )
 
     for s in result["stages"]:
+        sem = s.get("semantic")
+        sem_str = f" sem={sem}" if sem is not None else ""
         print(
             f"  [{s['status']:>11}] "
-            f"rel={s['relevance']} "
-            f"{s.get('stage', '')}: "
-            f"{s.get('claim', '')[:60]}"
+            f"rel={s['relevance']}{sem_str} "
+            f"{s.get('tactic', s.get('stage', ''))}: "
+            f"{s.get('narrative', s.get('claim', ''))[:60]}"
         )
-
         if s["missing_ids"]:
-            print(
-                f"                cited non-existent: "
-                f"{s['missing_ids']}"
-            )
+            print(f"                cited non-existent: {s['missing_ids']}")
 
     print("--- saved output/verified.json ---")
