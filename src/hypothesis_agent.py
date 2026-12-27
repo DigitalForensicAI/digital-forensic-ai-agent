@@ -74,7 +74,8 @@ def build_hypothesis(events):
 
     stages = defaultdict(list)
     for e in suspicious:
-        tactic = TECHNIQUE_TACTIC.get(e["technique_id"], "Unknown")
+        # Retrieval-sourced techniques (src/rag) carry their own tactic.
+        tactic = TECHNIQUE_TACTIC.get(e["technique_id"]) or e.get("tactic") or "Unknown"
         stages[tactic].append(e)
 
     ordered_tactics = [t for t in TACTIC_ORDER if t in stages] + \

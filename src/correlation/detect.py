@@ -139,7 +139,10 @@ def evaluate_iocs(event: Dict[str, Any], known_iocs: Dict[str, List[str]]) -> Li
     return found_iocs
 
 
-def correlate_event(event: Dict[str, Any], rules: Dict[str, Any]) -> Dict[str, Any]:
+def correlate_event(event: Dict[str, Any], rules: Dict[str, Any], retriever=None) -> Dict[str, Any]:
+    """Correlate one event. With a retriever (src.rag.fallback.Retriever), events
+    that no fixed rule matches fall back to retrieval over the MITRE technique
+    base; results are tagged technique_source="retrieval" so they stay auditable."""
     techniques = rules.get("techniques", [])
     known_iocs = rules.get("known_iocs", {})
 
@@ -180,6 +183,11 @@ def correlate_event(event: Dict[str, Any], rules: Dict[str, Any]) -> Dict[str, A
             output["reason"] = f"Matched known IOC: {', '.join(ioc_matches)}"
             output["confidence"] = 0.85
 
+    if retriever is not None:
+        from src.rag.fallback import apply_retrieval_fallback
+
+        apply_retrieval_fallback(output, event, retriever)
+
     for k, v in event.items():
         if k not in output:
             output[k] = v
@@ -187,15 +195,15 @@ def correlate_event(event: Dict[str, Any], rules: Dict[str, Any]) -> Dict[str, A
     return output
 
 
-def correlate_events(case_id: str, events: List[Dict[str, Any]], rules: Dict[str, Any]) -> Dict[str, Any]:
-    correlated = [correlate_event(ev, rules) for ev in events]
+def correlate_events(case_id: str, events: List[Dict[str, Any]], rules: Dict[str, Any], retriever=None) -> Dict[str, Any]:
+    correlated = [correlate_event(ev, rules, retriever=retriever) for ev in events]
     return {
         "case_id": case_id,
         "events": correlated,
     }
 
 
-def correlate_from_file(input_path: str, rules_path: Optional[str] = None, ioc_path: Optional[str] = None) -> Dict[str, Any]:
+def correlate_from_file(input_path: str, rules_path: Optional[str] = None, ioc_path: Optional[str] = None, retriever=None) -> Dict[str, Any]:
     with open(input_path, "r", encoding="utf-8") as f:
         data = json.load(f)
 
@@ -211,11 +219,11 @@ def correlate_from_file(input_path: str, rules_path: Optional[str] = None, ioc_p
         case_id = "unknown"
         events = []
 
-    return correlate_events(case_id, events, rules)
+    return correlate_events(case_id, events, rules, retriever=retriever)
 
 
-def process_correlations(input_path: str, output_path: str, rules_path: Optional[str] = None, ioc_path: Optional[str] = None) -> List[Dict[str, Any]]:
-    result = correlate_from_file(input_path, rules_path=rules_path, ioc_path=ioc_path)
+def process_correlations(input_path: str, output_path: str, rules_path: Optional[str] = None, ioc_path: Optional[str] = None, retriever=None) -> List[Dict[str, Any]]:
+    result = correlate_from_file(input_path, rules_path=rules_path, ioc_path=ioc_path, retriever=retriever)
     os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
     with open(output_path, "w", encoding="utf-8") as f:
         json.dump(result["events"], f, indent=2)
@@ -229,10 +237,21 @@ def main():
     parser.add_argument("--iocs", default=None, help="Path to ioc_list.json (optional)")
     parser.add_argument("--out", default="output/correlations.json", help="Output path for correlated events JSON")
     parser.add_argument("--list-format", action="store_true", help="Save output directly as a JSON array of events")
+    parser.add_argument("--rag", action="store_true", help="Fall back to retrieval over the MITRE technique base when no fixed rule matches")
+    parser.add_argument("--rag-backend", default="auto", choices=["auto", "hybrid", "dense", "tfidf"], help="Retrieval backend (auto: hybrid if Ollama is up, else tfidf)")
+    parser.add_argument("--rag-k", type=int, default=3, help="Retrieval candidates kept per event for audit")
+    parser.add_argument("--rag-threshold", type=float, default=None, help="Top-1 score needed to assign a retrieval-sourced technique (default: per backend)")
 
     args = parser.parse_args()
 
-    result = correlate_from_file(args.input_path, rules_path=args.rules, ioc_path=args.iocs)
+    retriever = None
+    if args.rag:
+        from src.rag.fallback import Retriever
+
+        retriever = Retriever(backend=args.rag_backend, k=args.rag_k, threshold=args.rag_threshold)
+        print(f"[rag] retrieval fallback on: backend={retriever.backend}, k={retriever.k}, threshold={retriever.threshold}")
+
+    result = correlate_from_file(args.input_path, rules_path=args.rules, ioc_path=args.iocs, retriever=retriever)
     payload = result["events"] if args.list_format else result
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
