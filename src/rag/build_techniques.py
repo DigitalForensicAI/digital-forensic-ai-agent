@@ -13,7 +13,7 @@ then run:
 
     python -m src.rag.build_techniques
 
-Only active techniques are kept (revoked and deprecated ones are dropped). Each
+Each technique also lists the ATT&CK tools recorded as using it. Only active techniques are kept (revoked and deprecated ones are dropped). Each
 description is trimmed to its first paragraph with citations and markdown links
 removed, which keeps the committed file small and the embedded text focused.
 
@@ -80,6 +80,20 @@ def build(bundle_path=DEFAULT_BUNDLE):
         and not o.get("x_mitre_deprecated", False)
     ]
 
+    # Tools (not malware or groups) that ATT&CK records as using each technique,
+    # e.g. Mimikatz -> T1003.001 / T1003.006. Command lines often name the tool,
+    # so this gives retrieval a link from observed artefacts to the technique.
+    by_stix_id = {o["id"]: o for o in objects if "id" in o}
+    tools_by_pattern = {}
+    for o in objects:
+        if (o.get("type") == "relationship" and o.get("relationship_type") == "uses"
+                and not o.get("revoked", False)
+                and o.get("source_ref", "").startswith("tool--")
+                and o.get("target_ref", "").startswith("attack-pattern--")):
+            tool = by_stix_id.get(o["source_ref"])
+            if tool and not tool.get("revoked") and not tool.get("x_mitre_deprecated"):
+                tools_by_pattern.setdefault(o["target_ref"], set()).add(tool["name"])
+
     names_by_id = {}
     techniques = []
     for o in patterns:
@@ -97,6 +111,7 @@ def build(bundle_path=DEFAULT_BUNDLE):
             ],
             "platforms": o.get("x_mitre_platforms", []),
             "is_subtechnique": bool(o.get("x_mitre_is_subtechnique", False)),
+            "tools": sorted(tools_by_pattern.get(o["id"], ())),
             "description": clean_description(o.get("description", "")),
         })
 
