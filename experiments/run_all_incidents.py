@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -391,15 +392,139 @@ def _detect_architecture() -> str:
     return "sequential_pipeline"
 
 
-def evaluate_single_incident(
+def _agent_verification_to_semantic_payload(
+    case_id: str,
+    verification: Dict[str, Any],
+) -> Dict[str, Any]:
+    """Extract stage-level semantic verification payload from VerificationAgent output."""
+    return {
+        "case_id": case_id,
+        "mode": verification.get("mode"),
+        "effective_mode": verification.get("effective_mode"),
+        "semantic_available": verification.get("semantic_available"),
+        "grounding_score": verification.get("overall_grounding_score", 0.0),
+        "stages": verification.get("stage_results", []),
+    }
+
+
+def _select_multi_agent_input(
+    entry: Dict[str, Any],
+    recorrelate: bool,
+    use_rag: bool,
+) -> Tuple[Dict[str, Any], str]:
+    """Build initial AgentState and record source_path for Coordinator.run()."""
+    inc_id = entry["incident_id"]
+    should_correlate = recorrelate or use_rag
+
+    if entry.get("correlations_path") and not should_correlate:
+        return {"input_path": entry["correlations_path"]}, entry["correlations_path"]
+
+    if entry.get("canonical_path"):
+        return {"input_path": entry["canonical_path"]}, entry["canonical_path"]
+
+    if entry.get("csv_path") and should_correlate:
+        return {"input_path": entry["csv_path"], "case_id": inc_id}, entry["csv_path"]
+
+    if entry.get("correlations_path"):
+        raw_payload = _load_json(entry["correlations_path"])
+        case_id, events = extract_events(raw_payload, default_case_id=inc_id)
+        clean_events = _strip_correlation_fields(events)
+        return {"case_id": case_id, "events": clean_events}, entry["correlations_path"]
+
+    return {"input_path": entry["csv_path"], "case_id": inc_id}, entry["csv_path"]
+
+
+def _run_multi_agent_pipeline(
+    entry: Dict[str, Any],
+    recorrelate: bool = False,
+    use_rag: bool = False,
+    rag_backend: str = "auto",
+) -> Dict[str, Any]:
+    """Execute Shahal's 5-agent Coordinator and evaluate all verification modes."""
+    from src.agents.collector_agent import CollectorAgent
+    from src.agents.coordinator import Coordinator
+    from src.agents.correlation_agent import CorrelationAgent
+    from src.agents.graph_agent import GraphAgent
+    from src.agents.hypothesis_agent import HypothesisAgent
+    from src.agents.verification_agent import VerificationAgent
+
+    initial_state, source_path = _select_multi_agent_input(entry, recorrelate, use_rag)
+    corr_agent = CorrelationAgent(use_rag=use_rag, rag_backend=rag_backend)
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        graph_path = Path(tmpdir) / "graph.png"
+        agents = [
+            CollectorAgent(),
+            corr_agent,
+            GraphAgent(graph_path=graph_path.as_posix()),
+            HypothesisAgent(),
+            VerificationAgent(mode="legacy"),
+        ]
+        coordinator = Coordinator(agents)
+        state = coordinator.run(initial_state)
+        handoff_log = list(coordinator.handoff_log)
+
+        base_verify_state = {
+            "case_id": state["case_id"],
+            "events": state["events"],
+            "hypothesis": state["hypothesis"],
+            "claims": state["claims"],
+        }
+        sem_lexical = _agent_verification_to_semantic_payload(
+            state["case_id"],
+            VerificationAgent(mode="lexical").run(base_verify_state)["verification"],
+        )
+        sem_semantic = _agent_verification_to_semantic_payload(
+            state["case_id"],
+            VerificationAgent(mode="semantic").run(base_verify_state)["verification"],
+        )
+        sem_hybrid = _agent_verification_to_semantic_payload(
+            state["case_id"],
+            VerificationAgent(mode="hybrid").run(base_verify_state)["verification"],
+        )
+
+        report_obj = build_report(
+            state["verified"], state["events"], graph_path=state["graph_path"]
+        )
+        report_md = render(report_obj)
+
+    rag_used_backend = None
+    if use_rag:
+        for ev in state["events"]:
+            if isinstance(ev.get("retrieval"), dict) and ev["retrieval"].get("backend"):
+                rag_used_backend = ev["retrieval"]["backend"]
+                break
+        if rag_used_backend is None:
+            rag_used_backend = rag_backend
+
+    return {
+        "architecture": "multi_agent",
+        "case_id": state["case_id"],
+        "events": state["events"],
+        "source_path": source_path,
+        "graph_nodes": state["graph_node_count"],
+        "graph_edges": state["graph_edge_count"],
+        "hypothesis": state["hypothesis"],
+        "claims": state["claims"],
+        "claim_verification": state["verification"],
+        "sem_lexical": sem_lexical,
+        "sem_semantic": sem_semantic,
+        "sem_hybrid": sem_hybrid,
+        "report_rendered_chars": len(report_md),
+        "handoff_log": handoff_log,
+        "rag_enabled": use_rag,
+        "rag_backend": rag_used_backend,
+    }
+
+
+def _run_sequential_pipeline(
     entry: Dict[str, Any],
     recorrelate: bool = False,
     use_rag: bool = False,
     rag_backend: str = "auto",
     retriever: Optional[Any] = None,
 ) -> Dict[str, Any]:
-    """Run full pipeline + evaluation on one discovered incident entry."""
-    inc_id = entry["incident_id"]
+    """Fallback sequential pipeline runner when multi-agent Coordinator is not requested."""
     active_retriever = retriever if retriever is not None else _build_retriever(use_rag, rag_backend)
     case_id, corr_payload, source_path = _load_or_correlate_incident(
         entry,
@@ -408,49 +533,103 @@ def evaluate_single_incident(
     )
     events = corr_payload["events"]
 
-    gt_data = _load_json(entry["ground_truth_path"]) if entry.get("ground_truth_path") else None
-    correlation_metrics = compute_correlation_metrics(corr_payload, gt_data)
-
-    # Provenance graph construction
     graph = build_graph(events)
-
-    # Kill-chain hypothesis reconstruction
     prepared = _normalize_events_for_pipeline(events)
     hypothesis = build_hypothesis(prepared)
     hypothesis.setdefault("case_id", case_id)
     claims = _hypothesis_to_claims(hypothesis)
 
-    # Verification across claim verifier + semantic verifier modes
     claim_verification = verify_claims(claims, events)
     sem_lexical = _call_verify_semantic(hypothesis, events, mode="lexical")
     sem_semantic = _call_verify_semantic(hypothesis, events, mode="semantic")
     sem_hybrid = _call_verify_semantic(hypothesis, events, mode="hybrid")
 
-    # Report generation smoke check (in-memory only; no output/ mutation)
     verified_for_report = _claims_to_verified_report_shape(
         case_id, hypothesis, claims, claim_verification
     )
     report_obj = build_report(verified_for_report, events, graph_path="output/graph.png")
     report_md = render(report_obj)
 
-    verifier_probe = _run_verifier_probe(events, claims)
+    return {
+        "architecture": "sequential_pipeline",
+        "case_id": case_id,
+        "events": events,
+        "source_path": source_path,
+        "graph_nodes": graph.number_of_nodes(),
+        "graph_edges": graph.number_of_edges(),
+        "hypothesis": hypothesis,
+        "claims": claims,
+        "claim_verification": claim_verification,
+        "sem_lexical": sem_lexical,
+        "sem_semantic": sem_semantic,
+        "sem_hybrid": sem_hybrid,
+        "report_rendered_chars": len(report_md),
+        "handoff_log": None,
+        "rag_enabled": active_retriever is not None,
+        "rag_backend": getattr(active_retriever, "backend", None) if active_retriever is not None else None,
+    }
+
+
+def evaluate_single_incident(
+    entry: Dict[str, Any],
+    recorrelate: bool = False,
+    use_rag: bool = False,
+    rag_backend: str = "auto",
+    retriever: Optional[Any] = None,
+    architecture: str = "auto",
+) -> Dict[str, Any]:
+    """Run full pipeline + evaluation on one discovered incident entry."""
+    inc_id = entry["incident_id"]
+    chosen_arch = _detect_architecture() if architecture == "auto" else architecture
+
+    if chosen_arch == "multi_agent" and retriever is None:
+        run_data = _run_multi_agent_pipeline(
+            entry,
+            recorrelate=recorrelate,
+            use_rag=use_rag,
+            rag_backend=rag_backend,
+        )
+    else:
+        run_data = _run_sequential_pipeline(
+            entry,
+            recorrelate=recorrelate,
+            use_rag=use_rag,
+            rag_backend=rag_backend,
+            retriever=retriever,
+        )
+
+    case_id = run_data["case_id"]
+    events = run_data["events"]
+    gt_data = _load_json(entry["ground_truth_path"]) if entry.get("ground_truth_path") else None
+    correlation_metrics = compute_correlation_metrics({"case_id": case_id, "events": events}, gt_data)
+
+    claim_verification = run_data["claim_verification"]
+    sem_lexical = run_data["sem_lexical"]
+    sem_semantic = run_data["sem_semantic"]
+    sem_hybrid = run_data["sem_hybrid"]
+    verifier_probe = _run_verifier_probe(events, run_data["claims"])
+
+    pipeline_stats = {
+        "total_events": len(events),
+        "graph_nodes": run_data["graph_nodes"],
+        "graph_edges": run_data["graph_edges"],
+        "hypothesis_stages": len(run_data["hypothesis"].get("stages", [])),
+        "report_rendered_chars": run_data["report_rendered_chars"],
+    }
+    if run_data["handoff_log"] is not None:
+        pipeline_stats["handoff_steps"] = len(run_data["handoff_log"])
+        pipeline_stats["handoff_log"] = run_data["handoff_log"]
 
     return {
         "incident_id": inc_id,
         "case_id": case_id,
         "evaluated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "architecture": _detect_architecture(),
-        "rag_enabled": active_retriever is not None,
-        "rag_backend": getattr(active_retriever, "backend", None) if active_retriever is not None else None,
-        "source_path": source_path.replace("\\", "/"),
+        "architecture": run_data["architecture"],
+        "rag_enabled": run_data["rag_enabled"],
+        "rag_backend": run_data["rag_backend"],
+        "source_path": run_data["source_path"].replace("\\", "/"),
         "ground_truth_path": entry["ground_truth_path"].replace("\\", "/") if entry.get("ground_truth_path") else None,
-        "pipeline_stats": {
-            "total_events": len(events),
-            "graph_nodes": graph.number_of_nodes(),
-            "graph_edges": graph.number_of_edges(),
-            "hypothesis_stages": len(hypothesis.get("stages", [])),
-            "report_rendered_chars": len(report_md),
-        },
+        "pipeline_stats": pipeline_stats,
         "correlation": correlation_metrics,
         "verifiers": {
             "claim_verifier": compute_verifier_metrics(claim_verification),
@@ -474,11 +653,13 @@ def run_all_incidents(
     recorrelate: bool = False,
     use_rag: bool = False,
     rag_backend: str = "auto",
+    architecture: str = "auto",
 ) -> List[Dict[str, Any]]:
     """Evaluate all discovered incidents and write one JSON result file per incident."""
     incidents = discover_incidents(samples_dir=samples_dir, selected_ids=selected_ids)
     os.makedirs(results_dir, exist_ok=True)
-    retriever = _build_retriever(use_rag, rag_backend)
+    chosen_arch = _detect_architecture() if architecture == "auto" else architecture
+    retriever = _build_retriever(use_rag, rag_backend) if chosen_arch != "multi_agent" else None
 
     results: List[Dict[str, Any]] = []
     for entry in incidents:
@@ -488,6 +669,7 @@ def run_all_incidents(
             use_rag=use_rag,
             rag_backend=rag_backend,
             retriever=retriever,
+            architecture=chosen_arch,
         )
         out_path = Path(results_dir) / f"{entry['incident_id']}.json"
         with open(out_path, "w", encoding="utf-8") as f:
@@ -507,6 +689,7 @@ def main() -> None:
     parser.add_argument("--recorrelate", action="store_true", help="Re-run MITRE correlation rules on events")
     parser.add_argument("--rag", action="store_true", help="Enable Nahal's RAG fallback correlation")
     parser.add_argument("--rag-backend", default="auto", choices=["auto", "hybrid", "dense", "tfidf"], help="RAG retrieval backend")
+    parser.add_argument("--architecture", default="auto", choices=["auto", "multi_agent", "sequential_pipeline"], help="Pipeline architecture to evaluate")
     args = parser.parse_args()
 
     results = run_all_incidents(
@@ -516,6 +699,7 @@ def main() -> None:
         recorrelate=args.recorrelate,
         use_rag=args.rag,
         rag_backend=args.rag_backend,
+        architecture=args.architecture,
     )
 
     if not results:

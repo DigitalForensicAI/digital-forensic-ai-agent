@@ -7,4 +7,4 @@
 
 ## Per-Incident Notes
 
-- **incident_01**: architecture=sequential_pipeline; TP=11, FP=0, FN=0
+- **incident_01**: architecture=multi_agent; TP=11, FP=0, FN=0

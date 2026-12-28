@@ -184,7 +184,7 @@ class TestRunAllIncidents(unittest.TestCase):
                     "suspicious": True,
                     "technique_id": "T1059.001",
                     "technique_name": "PowerShell",
-                    "confidence": "high",
+                    "confidence": 0.9,
                     "mitre": [{"technique_id": "T1059.001", "name": "PowerShell"}],
                 }
             ]
@@ -203,6 +203,8 @@ class TestRunAllIncidents(unittest.TestCase):
         incidents = discover_incidents("data/samples", selected_ids=["incident_01"])
         self.assertEqual(len(incidents), 1)
         res = evaluate_single_incident(incidents[0])
+        self.assertEqual(res["architecture"], "multi_agent")
+        self.assertEqual(res["pipeline_stats"]["handoff_steps"], 5)
         self.assertEqual(res["correlation"]["precision"], 1.0)
         self.assertEqual(res["correlation"]["recall"], 1.0)
         self.assertEqual(res["correlation"]["f1_score"], 1.0)
@@ -213,10 +215,27 @@ class TestRunAllIncidents(unittest.TestCase):
     def test_evaluate_incident_01_with_rag_tfidf_flag(self):
         incidents = discover_incidents("data/samples", selected_ids=["incident_01"])
         res = evaluate_single_incident(incidents[0], use_rag=True, rag_backend="tfidf")
+        self.assertEqual(res["architecture"], "multi_agent")
         self.assertTrue(res["rag_enabled"])
         self.assertEqual(res["rag_backend"], "tfidf")
         self.assertEqual(res["correlation"]["precision"], 1.0)
         self.assertEqual(res["correlation"]["recall"], 1.0)
+
+    def test_evaluate_incident_01_sequential_matches_multi_agent(self):
+        incidents = discover_incidents("data/samples", selected_ids=["incident_01"])
+        ma = evaluate_single_incident(incidents[0], architecture="multi_agent")
+        seq = evaluate_single_incident(incidents[0], architecture="sequential_pipeline")
+        self.assertEqual(ma["correlation"]["precision"], seq["correlation"]["precision"])
+        self.assertEqual(ma["correlation"]["recall"], seq["correlation"]["recall"])
+        self.assertEqual(ma["correlation"]["f1_score"], seq["correlation"]["f1_score"])
+        self.assertEqual(
+            ma["verifiers"]["claim_verifier"]["grounding_score"],
+            seq["verifiers"]["claim_verifier"]["grounding_score"],
+        )
+        self.assertEqual(
+            ma["verifiers"]["semantic_lexical"]["grounding_score"],
+            seq["verifiers"]["semantic_lexical"]["grounding_score"],
+        )
 
 
 class TestSummaryTable(unittest.TestCase):

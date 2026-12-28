@@ -1,8 +1,8 @@
 {
   "incident_id": "incident_01",
   "case_id": "incident_01",
-  "evaluated_at": "2026-12-28T05:07:48Z",
-  "architecture": "sequential_pipeline",
+  "evaluated_at": "2026-12-28T17:38:33Z",
+  "architecture": "multi_agent",
   "rag_enabled": false,
   "rag_backend": null,
   "source_path": "data/samples/correlations_incident_01.json",
@@ -12,7 +12,60 @@
     "graph_nodes": 17,
     "graph_edges": 10,
     "hypothesis_stages": 6,
-    "report_rendered_chars": 10390
+    "report_rendered_chars": 10581,
+    "handoff_steps": 5,
+    "handoff_log": [
+      {
+        "step": 1,
+        "agent": "CollectorAgent",
+        "next_agent": "CorrelationAgent",
+        "started_at": "2026-12-28T17:37:36.850865+00:00",
+        "events_in": null,
+        "status": "completed",
+        "events_out": 15,
+        "duration_ms": 1.103
+      },
+      {
+        "step": 2,
+        "agent": "CorrelationAgent",
+        "next_agent": "GraphAgent",
+        "started_at": "2026-12-28T17:37:36.852014+00:00",
+        "events_in": 15,
+        "status": "completed",
+        "events_out": 15,
+        "duration_ms": 0.045
+      },
+      {
+        "step": 3,
+        "agent": "GraphAgent",
+        "next_agent": "HypothesisAgent",
+        "started_at": "2026-12-28T17:37:36.852085+00:00",
+        "events_in": 15,
+        "status": "completed",
+        "events_out": 15,
+        "duration_ms": 548.433
+      },
+      {
+        "step": 4,
+        "agent": "HypothesisAgent",
+        "next_agent": "VerificationAgent",
+        "started_at": "2026-12-28T17:37:37.400550+00:00",
+        "events_in": 15,
+        "status": "completed",
+        "events_out": 15,
+        "duration_ms": 421.414
+      },
+      {
+        "step": 5,
+        "agent": "VerificationAgent",
+        "next_agent": null,
+        "started_at": "2026-12-28T17:37:37.821995+00:00",
+        "events_in": 15,
+        "status": "completed",
+        "events_out": 15,
+        "duration_ms": 6.537
+      }
+    ]
   },
   "correlation": {
     "ground_truth_available": true,
