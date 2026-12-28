@@ -1,7 +1,7 @@
 {
   "incident_id": "incident_01",
   "case_id": "incident_01",
-  "evaluated_at": "2026-12-28T04:38:33Z",
+  "evaluated_at": "2026-12-28T05:07:48Z",
   "architecture": "sequential_pipeline",
   "rag_enabled": false,
   "rag_backend": null,
@@ -206,20 +206,20 @@
     },
     "semantic_embedding": {
       "total_claims": 6,
-      "grounded_claims": 2,
-      "mismatched_claims": 4,
+      "grounded_claims": 6,
+      "mismatched_claims": 0,
       "unsupported_claims": 0,
       "verdict_counts": {
-        "grounded": 2,
-        "mismatched": 4,
+        "grounded": 6,
+        "mismatched": 0,
         "unsupported": 0
       },
-      "grounding_score": 0.333,
+      "grounding_score": 1.0,
       "citation_validity_rate": 1.0,
       "parameter_checks_total": 6,
-      "parameter_checks_passed": 2,
+      "parameter_checks_passed": 6,
       "mode": "semantic",
-      "semantic_available": false,
+      "semantic_available": true,
       "labeled_claims": 0,
       "true_accepts": null,
       "false_accepts": null,
@@ -231,20 +231,20 @@
     },
     "semantic_hybrid": {
       "total_claims": 6,
-      "grounded_claims": 2,
-      "mismatched_claims": 4,
+      "grounded_claims": 6,
+      "mismatched_claims": 0,
       "unsupported_claims": 0,
       "verdict_counts": {
-        "grounded": 2,
-        "mismatched": 4,
+        "grounded": 6,
+        "mismatched": 0,
         "unsupported": 0
       },
-      "grounding_score": 0.333,
+      "grounding_score": 1.0,
       "citation_validity_rate": 1.0,
       "parameter_checks_total": 6,
-      "parameter_checks_passed": 2,
+      "parameter_checks_passed": 6,
       "mode": "hybrid",
-      "semantic_available": false,
+      "semantic_available": true,
       "labeled_claims": 0,
       "true_accepts": null,
       "false_accepts": null,
@@ -288,19 +288,14 @@
     "semantic_embedding": {
       "case_id": "incident_01",
       "total_claims": 6,
-      "grounded_claims": 2,
-      "weak_claims": 4,
+      "grounded_claims": 6,
+      "weak_claims": 0,
       "unsupported_claims": 0,
-      "grounding_score": 0.333,
+      "grounding_score": 1.0,
       "total_citations": 15,
       "valid_citations": 15,
       "citation_validity_rate": 1.0,
-      "flagged_claims": [
-        "CONTOSO\\jsmith executed 2 action(s) to run attacker code on WORKSTATION5.",
-        "CONTOSO\\jsmith took 3 action(s) to evade defenses or remove traces on DC01, WORKSTATION5.",
-        "CONTOSO\\jsmith communicated with external infrastructure via 1 action(s) from WORKSTATION5.",
-        "CONTOSO\\jsmith exfiltrated data via 2 action(s) from PERIMETER-FW, WORKSTATION5."
-      ]
+      "flagged_claims": []
     }
   },
   "verifier_probe": {
@@ -367,28 +362,28 @@
     },
     "semantic_verifier_semantic": {
       "total_claims": 9,
-      "grounded_claims": 2,
-      "mismatched_claims": 6,
+      "grounded_claims": 6,
+      "mismatched_claims": 2,
       "unsupported_claims": 1,
       "verdict_counts": {
-        "grounded": 2,
-        "mismatched": 6,
+        "grounded": 6,
+        "mismatched": 2,
         "unsupported": 1
       },
-      "grounding_score": 0.222,
+      "grounding_score": 0.667,
       "citation_validity_rate": 0.944,
       "parameter_checks_total": 9,
-      "parameter_checks_passed": 2,
+      "parameter_checks_passed": 6,
       "mode": "semantic",
-      "semantic_available": false,
+      "semantic_available": true,
       "labeled_claims": 9,
-      "true_accepts": 2,
+      "true_accepts": 6,
       "false_accepts": 0,
       "true_rejects": 3,
-      "false_rejects": 4,
-      "verifier_accuracy": 0.556,
+      "false_rejects": 0,
+      "verifier_accuracy": 1.0,
       "catch_rate": 1.0,
-      "false_alarm_rate": 0.667
+      "false_alarm_rate": 0.0
     }
   }
 }
