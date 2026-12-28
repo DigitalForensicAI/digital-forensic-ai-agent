@@ -61,7 +61,8 @@ class TestExperimentsMetrics(unittest.TestCase):
                 {
                     "artifact_id": "evt_2",
                     "suspicious": True,
-                    "mitre": [{"technique_id": "T1082", "retrieval_sourced": True}],
+                    "technique_source": "retrieval",
+                    "mitre": [{"technique_id": "T1082", "source": "retrieval"}],
                     "ioc": ["185.23.44.9"],
                 },
                 {
@@ -208,6 +209,14 @@ class TestRunAllIncidents(unittest.TestCase):
         self.assertEqual(res["verifiers"]["claim_verifier"]["grounding_score"], 1.0)
         self.assertEqual(res["verifiers"]["semantic_lexical"]["citation_validity_rate"], 1.0)
         self.assertEqual(res["verifier_probe"]["claim_verifier"]["verifier_accuracy"], 1.0)
+
+    def test_evaluate_incident_01_with_rag_tfidf_flag(self):
+        incidents = discover_incidents("data/samples", selected_ids=["incident_01"])
+        res = evaluate_single_incident(incidents[0], use_rag=True, rag_backend="tfidf")
+        self.assertTrue(res["rag_enabled"])
+        self.assertEqual(res["rag_backend"], "tfidf")
+        self.assertEqual(res["correlation"]["precision"], 1.0)
+        self.assertEqual(res["correlation"]["recall"], 1.0)
 
 
 class TestSummaryTable(unittest.TestCase):

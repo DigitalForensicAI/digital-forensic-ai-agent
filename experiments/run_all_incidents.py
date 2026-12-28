@@ -131,6 +131,9 @@ def _normalize_events_for_pipeline(events: List[Dict[str, Any]]) -> List[Dict[st
             if isinstance(first, dict):
                 ev["technique_id"] = first.get("technique_id", "")
                 ev["technique_name"] = ev.get("technique_name") or first.get("name", "")
+                ev["tactic"] = ev.get("tactic") or first.get("tactic", "")
+        elif mitre_list and isinstance(mitre_list[0], dict):
+            ev["tactic"] = ev.get("tactic") or mitre_list[0].get("tactic", "")
 
         conf = ev.get("confidence", 0.75)
         if isinstance(conf, str):
@@ -306,15 +309,50 @@ def _run_verifier_probe(
     }
 
 
+_CORRELATION_OUTPUT_KEYS = {
+    "technique_id",
+    "technique_name",
+    "tactic",
+    "mitre",
+    "reason",
+    "confidence",
+    "suspicious",
+    "technique_source",
+    "retrieval",
+    "ioc",
+}
+
+
+def _strip_correlation_fields(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Return copies of events stripped of prior correlation fields before re-correlating."""
+    return [
+        {k: v for k, v in ev.items() if k not in _CORRELATION_OUTPUT_KEYS}
+        if isinstance(ev, dict)
+        else ev
+        for ev in events
+    ]
+
+
+def _build_retriever(use_rag: bool, rag_backend: str = "auto") -> Optional[Any]:
+    """Instantiate Nahal's RAG fallback retriever when enabled."""
+    if not use_rag:
+        return None
+    from src.rag.fallback import Retriever
+
+    return Retriever(backend=rag_backend)
+
+
 def _load_or_correlate_incident(
     entry: Dict[str, Any],
     recorrelate: bool = False,
+    retriever: Optional[Any] = None,
 ) -> Tuple[str, Dict[str, Any], str]:
     """Load correlated events for an incident, running parser/correlator when needed."""
     inc_id = entry["incident_id"]
     rules = load_rules()
+    should_correlate = recorrelate or (retriever is not None)
 
-    if entry.get("correlations_path") and not recorrelate:
+    if entry.get("correlations_path") and not should_correlate:
         raw_payload = _load_json(entry["correlations_path"])
         case_id, events = extract_events(raw_payload, default_case_id=inc_id)
         has_tags = any(
@@ -323,22 +361,23 @@ def _load_or_correlate_incident(
         )
         if has_tags:
             return case_id, {"case_id": case_id, "events": events}, entry["correlations_path"]
-        correlated = correlate_events(case_id, events, rules)
+        correlated = correlate_events(case_id, events, rules, retriever=retriever)
         return case_id, correlated, entry["correlations_path"]
 
     if entry.get("canonical_path"):
         raw_payload = _load_json(entry["canonical_path"])
         case_id, events = extract_events(raw_payload, default_case_id=inc_id)
-        return case_id, correlate_events(case_id, events, rules), entry["canonical_path"]
+        return case_id, correlate_events(case_id, events, rules, retriever=retriever), entry["canonical_path"]
 
-    if entry.get("correlations_path") and recorrelate:
+    if entry.get("correlations_path"):
         raw_payload = _load_json(entry["correlations_path"])
         case_id, events = extract_events(raw_payload, default_case_id=inc_id)
-        return case_id, correlate_events(case_id, events, rules), entry["correlations_path"]
+        clean_events = _strip_correlation_fields(events)
+        return case_id, correlate_events(case_id, clean_events, rules, retriever=retriever), entry["correlations_path"]
 
     csv_path = entry["csv_path"]
     canonical_events = [e.to_dict() for e in parse_csv_log(csv_path)]
-    return inc_id, correlate_events(inc_id, canonical_events, rules), csv_path
+    return inc_id, correlate_events(inc_id, canonical_events, rules, retriever=retriever), csv_path
 
 
 def _detect_architecture() -> str:
@@ -355,10 +394,18 @@ def _detect_architecture() -> str:
 def evaluate_single_incident(
     entry: Dict[str, Any],
     recorrelate: bool = False,
+    use_rag: bool = False,
+    rag_backend: str = "auto",
+    retriever: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """Run full pipeline + evaluation on one discovered incident entry."""
     inc_id = entry["incident_id"]
-    case_id, corr_payload, source_path = _load_or_correlate_incident(entry, recorrelate=recorrelate)
+    active_retriever = retriever if retriever is not None else _build_retriever(use_rag, rag_backend)
+    case_id, corr_payload, source_path = _load_or_correlate_incident(
+        entry,
+        recorrelate=recorrelate,
+        retriever=active_retriever,
+    )
     events = corr_payload["events"]
 
     gt_data = _load_json(entry["ground_truth_path"]) if entry.get("ground_truth_path") else None
@@ -393,6 +440,8 @@ def evaluate_single_incident(
         "case_id": case_id,
         "evaluated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "architecture": _detect_architecture(),
+        "rag_enabled": active_retriever is not None,
+        "rag_backend": getattr(active_retriever, "backend", None) if active_retriever is not None else None,
         "source_path": source_path.replace("\\", "/"),
         "ground_truth_path": entry["ground_truth_path"].replace("\\", "/") if entry.get("ground_truth_path") else None,
         "pipeline_stats": {
@@ -423,14 +472,23 @@ def run_all_incidents(
     results_dir: str = "experiments/results",
     selected_ids: Optional[List[str]] = None,
     recorrelate: bool = False,
+    use_rag: bool = False,
+    rag_backend: str = "auto",
 ) -> List[Dict[str, Any]]:
     """Evaluate all discovered incidents and write one JSON result file per incident."""
     incidents = discover_incidents(samples_dir=samples_dir, selected_ids=selected_ids)
     os.makedirs(results_dir, exist_ok=True)
+    retriever = _build_retriever(use_rag, rag_backend)
 
     results: List[Dict[str, Any]] = []
     for entry in incidents:
-        res = evaluate_single_incident(entry, recorrelate=recorrelate)
+        res = evaluate_single_incident(
+            entry,
+            recorrelate=recorrelate,
+            use_rag=use_rag,
+            rag_backend=rag_backend,
+            retriever=retriever,
+        )
         out_path = Path(results_dir) / f"{entry['incident_id']}.json"
         with open(out_path, "w", encoding="utf-8") as f:
             json.dump(res, f, indent=2)
@@ -447,6 +505,8 @@ def main() -> None:
     parser.add_argument("--results-dir", default="experiments/results", help="Directory for per-incident result JSONs")
     parser.add_argument("--incidents", nargs="*", default=None, help="Optional incident IDs (e.g. incident_01)")
     parser.add_argument("--recorrelate", action="store_true", help="Re-run MITRE correlation rules on events")
+    parser.add_argument("--rag", action="store_true", help="Enable Nahal's RAG fallback correlation")
+    parser.add_argument("--rag-backend", default="auto", choices=["auto", "hybrid", "dense", "tfidf"], help="RAG retrieval backend")
     args = parser.parse_args()
 
     results = run_all_incidents(
@@ -454,6 +514,8 @@ def main() -> None:
         results_dir=args.results_dir,
         selected_ids=args.incidents,
         recorrelate=args.recorrelate,
+        use_rag=args.rag,
+        rag_backend=args.rag_backend,
     )
 
     if not results:

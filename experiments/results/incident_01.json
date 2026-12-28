@@ -1,8 +1,10 @@
 {
   "incident_id": "incident_01",
   "case_id": "incident_01",
-  "evaluated_at": "2026-12-27T14:18:34Z",
+  "evaluated_at": "2026-12-28T04:38:33Z",
   "architecture": "sequential_pipeline",
+  "rag_enabled": false,
+  "rag_backend": null,
   "source_path": "data/samples/correlations_incident_01.json",
   "ground_truth_path": "data/samples/incident_01_ground_truth.json",
   "pipeline_stats": {

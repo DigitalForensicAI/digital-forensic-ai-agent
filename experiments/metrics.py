@@ -43,6 +43,8 @@ def _is_retrieval_sourced(item: Dict[str, Any]) -> bool:
     """Detect whether a technique tag or event was populated via RAG retrieval."""
     return bool(
         item.get("retrieval_sourced")
+        or str(item.get("technique_source", "")).lower() == "retrieval"
+        or str(item.get("source", "")).lower() == "retrieval"
         or str(item.get("source_type", "")).lower() == "retrieval"
         or str(item.get("correlation_source", "")).lower() == "retrieval"
     )
