@@ -1,0 +1,382 @@
+[
+  {
+    "artifact_id": "evt_00001",
+    "timestamp": "2020-05-01T18:00:05Z",
+    "event_type": "AttachmentOpened",
+    "actor": "winword.exe",
+    "object": "invoice_may.docm",
+    "command": "",
+    "src_ip": "10.1.2.50",
+    "dst_ip": "",
+    "raw": {
+      "host": "WORKSTATION5",
+      "dst_port": "",
+      "source": "incident_02 (synthetic, constructed for Phase 2 evaluation)"
+    },
+    "suspicious": true,
+    "technique_id": "T1566.001",
+    "technique_name": "Phishing: Spearphishing Attachment",
+    "reason": "Macro-enabled Word attachment (.docm) delivered via the email gateway was opened by the user.",
+    "confidence": 0.8
+  },
+  {
+    "artifact_id": "evt_00002",
+    "timestamp": "2020-05-01T18:00:12Z",
+    "event_type": "ProcessCreate",
+    "actor": "powershell.exe",
+    "object": "",
+    "command": "powershell.exe -nop -w hidden -enc SQBFAFgA...",
+    "src_ip": "10.1.2.50",
+    "dst_ip": "",
+    "raw": {
+      "host": "WORKSTATION5",
+      "dst_port": "",
+      "source": "incident_02 (synthetic, constructed for Phase 2 evaluation)"
+    },
+    "suspicious": true,
+    "technique_id": "T1059.001",
+    "technique_name": "Command and Scripting Interpreter: PowerShell",
+    "reason": "PowerShell with -enc and -w hidden launched by winword.exe, the encoded-command execution pattern.",
+    "confidence": 0.95
+  },
+  {
+    "artifact_id": "evt_00003",
+    "timestamp": "2020-05-01T18:00:40Z",
+    "event_type": "FileCreate",
+    "actor": "powershell.exe",
+    "object": "C:\\Users\\jsmith\\AppData\\Local\\Temp\\m.exe",
+    "command": "",
+    "src_ip": "10.1.2.50",
+    "dst_ip": "",
+    "raw": {
+      "host": "WORKSTATION5",
+      "dst_port": "",
+      "source": "incident_02 (synthetic, constructed for Phase 2 evaluation)"
+    },
+    "suspicious": true,
+    "technique_id": "T1105",
+    "technique_name": "Ingress Tool Transfer",
+    "reason": "Executable written to a temp directory by the PowerShell process seconds after it started.",
+    "confidence": 0.8
+  },
+  {
+    "artifact_id": "evt_00004",
+    "timestamp": "2020-05-01T18:01:10Z",
+    "event_type": "ProcessCreate",
+    "actor": "schtasks.exe",
+    "object": "",
+    "command": "schtasks /create /tn WinUpdateCheck /tr C:\\Users\\jsmith\\AppData\\Local\\Temp\\m.exe /sc onlogon",
+    "src_ip": "10.1.2.50",
+    "dst_ip": "",
+    "raw": {
+      "host": "WORKSTATION5",
+      "dst_port": "",
+      "source": "incident_02 (synthetic, constructed for Phase 2 evaluation)"
+    },
+    "suspicious": true,
+    "technique_id": "T1053.005",
+    "technique_name": "Scheduled Task/Job: Scheduled Task",
+    "reason": "Scheduled task created to run the dropped executable at every logon.",
+    "confidence": 0.95
+  },
+  {
+    "artifact_id": "evt_00005",
+    "timestamp": "2020-05-01T18:01:40Z",
+    "event_type": "ProcessCreate",
+    "actor": "cmd.exe",
+    "object": "",
+    "command": "cmd.exe /c whoami /all",
+    "src_ip": "10.1.2.50",
+    "dst_ip": "",
+    "raw": {
+      "host": "WORKSTATION5",
+      "dst_port": "",
+      "source": "incident_02 (synthetic, constructed for Phase 2 evaluation)"
+    },
+    "suspicious": true,
+    "technique_id": "T1033",
+    "technique_name": "System Owner/User Discovery",
+    "reason": "whoami /all enumerates the current user, groups and privileges.",
+    "confidence": 0.95
+  },
+  {
+    "artifact_id": "evt_00006",
+    "timestamp": "2020-05-01T18:02:00Z",
+    "event_type": "ProcessCreate",
+    "actor": "cmd.exe",
+    "object": "",
+    "command": "cmd.exe /c net group \"Domain Admins\" /domain",
+    "src_ip": "10.1.2.50",
+    "dst_ip": "",
+    "raw": {
+      "host": "WORKSTATION5",
+      "dst_port": "",
+      "source": "incident_02 (synthetic, constructed for Phase 2 evaluation)"
+    },
+    "suspicious": true,
+    "technique_id": "T1069.002",
+    "technique_name": "Permission Groups Discovery: Domain Groups",
+    "reason": "net group on the domain lists Domain Admins members.",
+    "confidence": 0.95
+  },
+  {
+    "artifact_id": "evt_00007",
+    "timestamp": "2020-05-01T18:02:30Z",
+    "event_type": "ProcessCreate",
+    "actor": "m.exe",
+    "object": "",
+    "command": "m.exe \"privilege::debug\" \"sekurlsa::logonpasswords\"",
+    "src_ip": "10.1.2.50",
+    "dst_ip": "",
+    "raw": {
+      "host": "WORKSTATION5",
+      "dst_port": "",
+      "source": "incident_02 (synthetic, constructed for Phase 2 evaluation)"
+    },
+    "suspicious": true,
+    "technique_id": "T1003.001",
+    "technique_name": "OS Credential Dumping: LSASS Memory",
+    "reason": "Command line matches Mimikatz sekurlsa::logonpasswords syntax.",
+    "confidence": 0.95
+  },
+  {
+    "artifact_id": "evt_00008",
+    "timestamp": "2020-05-01T18:02:31Z",
+    "event_type": "ProcessAccess",
+    "actor": "m.exe",
+    "object": "C:\\Windows\\System32\\lsass.exe",
+    "command": "",
+    "src_ip": "10.1.2.50",
+    "dst_ip": "",
+    "raw": {
+      "host": "WORKSTATION5",
+      "dst_port": "",
+      "source": "incident_02 (synthetic, constructed for Phase 2 evaluation)"
+    },
+    "suspicious": true,
+    "technique_id": "T1003.001",
+    "technique_name": "OS Credential Dumping: LSASS Memory",
+    "reason": "Process opened a handle into lsass.exe, consistent with LSASS memory credential dumping.",
+    "confidence": 0.95
+  },
+  {
+    "artifact_id": "evt_00009",
+    "timestamp": "2020-05-01T18:03:00Z",
+    "event_type": "ProcessCreate",
+    "actor": "m.exe",
+    "object": "",
+    "command": "m.exe \"lsadump::dcsync /user:CONTOSO\\krbtgt\"",
+    "src_ip": "10.1.2.50",
+    "dst_ip": "",
+    "raw": {
+      "host": "WORKSTATION5",
+      "dst_port": "",
+      "source": "incident_02 (synthetic, constructed for Phase 2 evaluation)"
+    },
+    "suspicious": true,
+    "technique_id": "T1003.006",
+    "technique_name": "OS Credential Dumping: DCSync",
+    "reason": "Command line matches Mimikatz lsadump::dcsync syntax targeting krbtgt.",
+    "confidence": 0.95
+  },
+  {
+    "artifact_id": "evt_00010",
+    "timestamp": "2020-05-01T18:03:01Z",
+    "event_type": "DirectoryReplicationRequest",
+    "actor": "lsass.exe",
+    "object": "DRSGetNCChanges",
+    "command": "",
+    "src_ip": "10.0.0.10",
+    "dst_ip": "",
+    "raw": {
+      "host": "DC01",
+      "dst_port": "",
+      "source": "incident_02 (synthetic, constructed for Phase 2 evaluation)"
+    },
+    "suspicious": true,
+    "technique_id": "T1003.006",
+    "technique_name": "OS Credential Dumping: DCSync",
+    "reason": "Directory replication request (DRSGetNCChanges) on the domain controller from a non-DC host.",
+    "confidence": 0.8
+  },
+  {
+    "artifact_id": "evt_00011",
+    "timestamp": "2020-05-01T18:03:05Z",
+    "event_type": "LogonSuccess",
+    "actor": "jsmith",
+    "object": "",
+    "command": "",
+    "src_ip": "10.0.0.10",
+    "dst_ip": "",
+    "raw": {
+      "host": "DC01",
+      "dst_port": "",
+      "source": "incident_02 (synthetic, constructed for Phase 2 evaluation)"
+    },
+    "suspicious": true,
+    "technique_id": "T1078",
+    "technique_name": "Valid Accounts",
+    "reason": "Successful logon to the domain controller with a valid account right after replication-rights use.",
+    "confidence": 0.6
+  },
+  {
+    "artifact_id": "evt_00012",
+    "timestamp": "2020-05-01T18:03:20Z",
+    "event_type": "ProcessCreate",
+    "actor": "net.exe",
+    "object": "\\\\10.1.2.75\\ADMIN$",
+    "command": "net use \\\\10.1.2.75\\ADMIN$ /user:CONTOSO\\jsmith",
+    "src_ip": "10.1.2.50",
+    "dst_ip": "10.1.2.75",
+    "raw": {
+      "host": "WORKSTATION5",
+      "dst_port": "445",
+      "source": "incident_02 (synthetic, constructed for Phase 2 evaluation)"
+    },
+    "suspicious": true,
+    "technique_id": "T1021.002",
+    "technique_name": "Remote Services: SMB/Windows Admin Shares",
+    "reason": "net use to the ADMIN$ share of WORKSTATION12 using the stolen account.",
+    "confidence": 0.95
+  },
+  {
+    "artifact_id": "evt_00013",
+    "timestamp": "2020-05-01T18:03:40Z",
+    "event_type": "ProcessCreate",
+    "actor": "cmd.exe",
+    "object": "",
+    "command": "cmd.exe /c whoami",
+    "src_ip": "10.1.2.75",
+    "dst_ip": "",
+    "raw": {
+      "host": "WORKSTATION12",
+      "dst_port": "",
+      "source": "incident_02 (synthetic, constructed for Phase 2 evaluation)"
+    },
+    "suspicious": true,
+    "technique_id": "T1047",
+    "technique_name": "Windows Management Instrumentation",
+    "reason": "cmd.exe spawned by WmiPrvSE.exe on WORKSTATION12, i.e. remote command execution via WMI.",
+    "confidence": 0.8
+  },
+  {
+    "artifact_id": "evt_00014",
+    "timestamp": "2020-05-01T18:04:40Z",
+    "event_type": "FileCreate",
+    "actor": "m.exe",
+    "object": "C:\\Users\\jsmith\\AppData\\Local\\Temp\\creds_dump.txt",
+    "command": "",
+    "src_ip": "10.1.2.50",
+    "dst_ip": "",
+    "raw": {
+      "host": "WORKSTATION5",
+      "dst_port": "",
+      "source": "incident_02 (synthetic, constructed for Phase 2 evaluation)"
+    },
+    "suspicious": true,
+    "technique_id": "T1074.001",
+    "technique_name": "Data Staged: Local Data Staging",
+    "reason": "Credential output written to a local file, staged for collection.",
+    "confidence": 0.8
+  },
+  {
+    "artifact_id": "evt_00015",
+    "timestamp": "2020-05-01T18:05:10Z",
+    "event_type": "ProcessCreate",
+    "actor": "powershell.exe",
+    "object": "",
+    "command": "powershell.exe -c Compress-Archive creds_dump.txt out.zip",
+    "src_ip": "10.1.2.50",
+    "dst_ip": "",
+    "raw": {
+      "host": "WORKSTATION5",
+      "dst_port": "",
+      "source": "incident_02 (synthetic, constructed for Phase 2 evaluation)"
+    },
+    "suspicious": true,
+    "technique_id": "T1560",
+    "technique_name": "Archive Collected Data",
+    "reason": "Staged file compressed into an archive before network activity.",
+    "confidence": 0.95
+  },
+  {
+    "artifact_id": "evt_00016",
+    "timestamp": "2020-05-01T18:05:40Z",
+    "event_type": "NetworkConnect",
+    "actor": "powershell.exe",
+    "object": "203.0.113.55:443",
+    "command": "",
+    "src_ip": "10.1.2.50",
+    "dst_ip": "203.0.113.55",
+    "raw": {
+      "host": "WORKSTATION5",
+      "dst_port": "443",
+      "source": "incident_02 (synthetic, constructed for Phase 2 evaluation)"
+    },
+    "suspicious": true,
+    "technique_id": "T1041",
+    "technique_name": "Exfiltration Over C2 Channel",
+    "reason": "Outbound HTTPS connection to an external IP immediately after the archive was created.",
+    "confidence": 0.8
+  },
+  {
+    "artifact_id": "evt_00017",
+    "timestamp": "2020-05-01T18:05:41Z",
+    "event_type": "ConnectionAllowed",
+    "actor": "PERIMETER-FW",
+    "object": "203.0.113.55:443",
+    "command": "",
+    "src_ip": "10.1.2.1",
+    "dst_ip": "203.0.113.55",
+    "raw": {
+      "host": "PERIMETER-FW",
+      "dst_port": "443",
+      "source": "incident_02 (synthetic, constructed for Phase 2 evaluation)"
+    },
+    "suspicious": true,
+    "technique_id": "T1071.001",
+    "technique_name": "Application Layer Protocol: Web Protocols",
+    "reason": "Firewall allowed outbound HTTPS to the same external IP seen in the workstation connection.",
+    "confidence": 0.6
+  },
+  {
+    "artifact_id": "evt_00018",
+    "timestamp": "2020-05-01T18:06:10Z",
+    "event_type": "ProcessCreate",
+    "actor": "cmd.exe",
+    "object": "",
+    "command": "cmd.exe /c del C:\\Users\\jsmith\\AppData\\Local\\Temp\\out.zip",
+    "src_ip": "10.1.2.50",
+    "dst_ip": "",
+    "raw": {
+      "host": "WORKSTATION5",
+      "dst_port": "",
+      "source": "incident_02 (synthetic, constructed for Phase 2 evaluation)"
+    },
+    "suspicious": true,
+    "technique_id": "T1070.004",
+    "technique_name": "Indicator Removal: File Deletion",
+    "reason": "Archive deleted from disk after exfiltration.",
+    "confidence": 0.95
+  },
+  {
+    "artifact_id": "evt_00019",
+    "timestamp": "2020-05-01T18:06:30Z",
+    "event_type": "FileDelete",
+    "actor": "m.exe",
+    "object": "C:\\Users\\jsmith\\AppData\\Local\\Temp\\creds_dump.txt",
+    "command": "",
+    "src_ip": "10.1.2.50",
+    "dst_ip": "",
+    "raw": {
+      "host": "WORKSTATION5",
+      "dst_port": "",
+      "source": "incident_02 (synthetic, constructed for Phase 2 evaluation)"
+    },
+    "suspicious": true,
+    "technique_id": "T1070.004",
+    "technique_name": "Indicator Removal: File Deletion",
+    "reason": "Credential dump file deleted after use.",
+    "confidence": 0.95
+  }
+]

@@ -1,0 +1,180 @@
+{
+  "incident_id": "incident_04",
+  "title": "SSH brute force -> privilege escalation, persistence and data theft (Linux web server)",
+  "provenance": "synthetic - constructed in the documented style; not a captured real incident",
+  "summary": "Constructed Linux incident (auth.log / auditd style) so evaluation covers a second operating system and a different set of techniques.",
+  "counts": {
+    "events": 15,
+    "stages": 10,
+    "distinct_techniques": 13
+  },
+  "stages": [
+    {
+      "tactic": "Initial Access",
+      "narrative": "After failed attempts, an SSH logon for the local account deploy was accepted from the external IP 192.0.2.44.",
+      "supporting_artifact_ids": [
+        "evt_00004"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1078.003",
+          "technique_name": "Valid Accounts: Local Accounts"
+        }
+      ],
+      "start_time": "2021-08-09T22:01:27Z",
+      "end_time": "2021-08-09T22:01:27Z"
+    },
+    {
+      "tactic": "Execution",
+      "narrative": "A downloaded shell script (/tmp/.x.sh) was executed with bash.",
+      "supporting_artifact_ids": [
+        "evt_00009"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1059.004",
+          "technique_name": "Command and Scripting Interpreter: Unix Shell"
+        }
+      ],
+      "start_time": "2021-08-09T22:04:30Z",
+      "end_time": "2021-08-09T22:04:30Z"
+    },
+    {
+      "tactic": "Persistence",
+      "narrative": "A cron entry (/etc/cron.d/sysupdate) and a new root authorized_keys entry were created to keep access.",
+      "supporting_artifact_ids": [
+        "evt_00010",
+        "evt_00011"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1053.003",
+          "technique_name": "Scheduled Task/Job: Cron"
+        },
+        {
+          "technique_id": "T1098.004",
+          "technique_name": "Account Manipulation: SSH Authorized Keys"
+        }
+      ],
+      "start_time": "2021-08-09T22:05:02Z",
+      "end_time": "2021-08-09T22:05:40Z"
+    },
+    {
+      "tactic": "Privilege Escalation",
+      "narrative": "deploy opened a root shell with sudo without a password prompt.",
+      "supporting_artifact_ids": [
+        "evt_00007"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1548.003",
+          "technique_name": "Abuse Elevation Control Mechanism: Sudo and Sudo Caching"
+        }
+      ],
+      "start_time": "2021-08-09T22:03:10Z",
+      "end_time": "2021-08-09T22:03:10Z"
+    },
+    {
+      "tactic": "Defense Evasion",
+      "narrative": "The archive and the downloaded script were deleted and the shell history was cleared.",
+      "supporting_artifact_ids": [
+        "evt_00014",
+        "evt_00015"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1070.004",
+          "technique_name": "Indicator Removal: File Deletion"
+        },
+        {
+          "technique_id": "T1070.003",
+          "technique_name": "Indicator Removal: Clear Command History"
+        }
+      ],
+      "start_time": "2021-08-09T22:07:50Z",
+      "end_time": "2021-08-09T22:07:55Z"
+    },
+    {
+      "tactic": "Credential Access",
+      "narrative": "Three failed SSH logons (root twice, deploy once) from the same external IP show password guessing before the successful logon.",
+      "supporting_artifact_ids": [
+        "evt_00001",
+        "evt_00002",
+        "evt_00003"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1110.001",
+          "technique_name": "Brute Force: Password Guessing"
+        }
+      ],
+      "start_time": "2021-08-09T22:01:12Z",
+      "end_time": "2021-08-09T22:01:19Z"
+    },
+    {
+      "tactic": "Discovery",
+      "narrative": "The attacker read OS information and /etc/passwd to learn the system and its local accounts.",
+      "supporting_artifact_ids": [
+        "evt_00005",
+        "evt_00006"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1082",
+          "technique_name": "System Information Discovery"
+        },
+        {
+          "technique_id": "T1087.001",
+          "technique_name": "Account Discovery: Local Account"
+        }
+      ],
+      "start_time": "2021-08-09T22:02:05Z",
+      "end_time": "2021-08-09T22:02:30Z"
+    },
+    {
+      "tactic": "Collection",
+      "narrative": "The database backup directory was compressed into /tmp/db.tgz.",
+      "supporting_artifact_ids": [
+        "evt_00012"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1560.001",
+          "technique_name": "Archive Collected Data: Archive via Utility"
+        }
+      ],
+      "start_time": "2021-08-09T22:06:30Z",
+      "end_time": "2021-08-09T22:06:30Z"
+    },
+    {
+      "tactic": "Command and Control",
+      "narrative": "curl downloaded x.sh from the external IP 192.0.2.44.",
+      "supporting_artifact_ids": [
+        "evt_00008"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1105",
+          "technique_name": "Ingress Tool Transfer"
+        }
+      ],
+      "start_time": "2021-08-09T22:03:55Z",
+      "end_time": "2021-08-09T22:03:55Z"
+    },
+    {
+      "tactic": "Exfiltration",
+      "narrative": "The archive was copied to 192.0.2.44 with scp over SSH.",
+      "supporting_artifact_ids": [
+        "evt_00013"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1048",
+          "technique_name": "Exfiltration Over Alternative Protocol"
+        }
+      ],
+      "start_time": "2021-08-09T22:07:10Z",
+      "end_time": "2021-08-09T22:07:10Z"
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "incident_id": "incident_03",
+  "title": "Exposed RDP brute force -> ransomware on a file server (Windows)",
+  "provenance": "synthetic - constructed in the documented style; not a captured real incident",
+  "summary": "Constructed ransomware-style incident on a different platform profile (server, external RDP entry, destructive Impact stage) so evaluation is not limited to the credential-theft pattern of incident_01/02.",
+  "counts": {
+    "events": 16,
+    "stages": 6,
+    "distinct_techniques": 11
+  },
+  "stages": [
+    {
+      "tactic": "Initial Access",
+      "narrative": "An external IP reached the file server over RDP and, after failed attempts, logged on successfully as svc_backup.",
+      "supporting_artifact_ids": [
+        "evt_00001",
+        "evt_00005"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1133",
+          "technique_name": "External Remote Services"
+        },
+        {
+          "technique_id": "T1078",
+          "technique_name": "Valid Accounts"
+        }
+      ],
+      "start_time": "2021-03-14T02:10:11Z",
+      "end_time": "2021-03-14T02:11:03Z"
+    },
+    {
+      "tactic": "Defense Evasion",
+      "narrative": "lockr.exe was deleted from disk after it had run.",
+      "supporting_artifact_ids": [
+        "evt_00016"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1070.004",
+          "technique_name": "Indicator Removal: File Deletion"
+        }
+      ],
+      "start_time": "2021-03-14T02:16:50Z",
+      "end_time": "2021-03-14T02:16:50Z"
+    },
+    {
+      "tactic": "Credential Access",
+      "narrative": "Three failed logons (administrator twice, svc_backup once) from the same external IP show password guessing before the successful logon.",
+      "supporting_artifact_ids": [
+        "evt_00002",
+        "evt_00003",
+        "evt_00004"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1110.001",
+          "technique_name": "Brute Force: Password Guessing"
+        }
+      ],
+      "start_time": "2021-03-14T02:10:40Z",
+      "end_time": "2021-03-14T02:10:49Z"
+    },
+    {
+      "tactic": "Discovery",
+      "narrative": "The attacker ran whoami /all, tasklist /svc and net share to learn the account, running services and shared folders.",
+      "supporting_artifact_ids": [
+        "evt_00006",
+        "evt_00007",
+        "evt_00008"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1033",
+          "technique_name": "System Owner/User Discovery"
+        },
+        {
+          "technique_id": "T1057",
+          "technique_name": "Process Discovery"
+        },
+        {
+          "technique_id": "T1135",
+          "technique_name": "Network Share Discovery"
+        }
+      ],
+      "start_time": "2021-03-14T02:12:30Z",
+      "end_time": "2021-03-14T02:13:20Z"
+    },
+    {
+      "tactic": "Command and Control",
+      "narrative": "certutil was used to download lockr.exe from the external IP 198.51.100.23.",
+      "supporting_artifact_ids": [
+        "evt_00009"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1105",
+          "technique_name": "Ingress Tool Transfer"
+        }
+      ],
+      "start_time": "2021-03-14T02:14:25Z",
+      "end_time": "2021-03-14T02:14:25Z"
+    },
+    {
+      "tactic": "Impact",
+      "narrative": "The SQL service was stopped, shadow copies and the backup catalog were deleted, and lockr.exe encrypted files under D:\\Shares and dropped a ransom-note style file.",
+      "supporting_artifact_ids": [
+        "evt_00010",
+        "evt_00011",
+        "evt_00012",
+        "evt_00013",
+        "evt_00014",
+        "evt_00015"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1489",
+          "technique_name": "Service Stop"
+        },
+        {
+          "technique_id": "T1490",
+          "technique_name": "Inhibit System Recovery"
+        },
+        {
+          "technique_id": "T1486",
+          "technique_name": "Data Encrypted for Impact"
+        }
+      ],
+      "start_time": "2021-03-14T02:14:50Z",
+      "end_time": "2021-03-14T02:16:06Z"
+    }
+  ]
+}
