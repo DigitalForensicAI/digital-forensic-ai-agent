@@ -1,0 +1,20 @@
+{
+  "description": "SYNTHETIC benign events used only to calibrate and measure false positives of the retrieval fallback (src/rag/fallback.py). They describe ordinary user/system activity, are not taken from any incident, and carry no technique labels. Not ground truth for any incident.",
+  "events": [
+    {"artifact_id": "benign_01", "event_type": "process_creation", "object": "notepad.exe", "command": "notepad.exe C:\\Users\\alice\\notes.txt", "src_ip": "", "dst_ip": ""},
+    {"artifact_id": "benign_02", "event_type": "process_creation", "object": "chrome.exe", "command": "\"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe\" --type=renderer", "src_ip": "", "dst_ip": ""},
+    {"artifact_id": "benign_03", "event_type": "process_creation", "object": "svchost.exe", "command": "C:\\Windows\\system32\\svchost.exe -k netsvcs -p", "src_ip": "", "dst_ip": ""},
+    {"artifact_id": "benign_04", "event_type": "file_write", "object": "C:\\Users\\alice\\Documents\\report.docx", "command": "", "src_ip": "", "dst_ip": ""},
+    {"artifact_id": "benign_05", "event_type": "network_connection", "object": "OneDrive.exe", "command": "", "src_ip": "10.0.0.21", "dst_ip": "10.0.0.5"},
+    {"artifact_id": "benign_06", "event_type": "logon_success", "object": "", "command": "", "src_ip": "", "dst_ip": ""},
+    {"artifact_id": "benign_07", "event_type": "process_creation", "object": "excel.exe", "command": "excel.exe budget.xlsx", "src_ip": "", "dst_ip": ""},
+    {"artifact_id": "benign_08", "event_type": "file_delete", "object": "C:\\Users\\alice\\AppData\\Local\\Temp\\tmp1234.tmp", "command": "", "src_ip": "", "dst_ip": ""},
+    {"artifact_id": "benign_09", "event_type": "process_terminate", "object": "notepad.exe", "command": "", "src_ip": "", "dst_ip": ""},
+    {"artifact_id": "benign_10", "event_type": "dns_query", "object": "www.microsoft.com", "command": "", "src_ip": "", "dst_ip": ""},
+    {"artifact_id": "benign_11", "event_type": "process_creation", "object": "outlook.exe", "command": "\"C:\\Program Files\\Microsoft Office\\root\\Office16\\OUTLOOK.EXE\"", "src_ip": "", "dst_ip": ""},
+    {"artifact_id": "benign_12", "event_type": "network_connection", "object": "Teams.exe", "command": "", "src_ip": "10.0.0.21", "dst_ip": "52.112.0.10:443"},
+    {"artifact_id": "benign_13", "event_type": "file_write", "object": "C:\\Windows\\SoftwareDistribution\\Download\\update.cab", "command": "", "src_ip": "", "dst_ip": ""},
+    {"artifact_id": "benign_14", "event_type": "process_creation", "object": "explorer.exe", "command": "C:\\Windows\\explorer.exe", "src_ip": "", "dst_ip": ""},
+    {"artifact_id": "benign_15", "event_type": "logoff", "object": "", "command": "", "src_ip": "", "dst_ip": ""}
+  ]
+}

@@ -1,0 +1,1405 @@
+{
+  "experiment": "e_rag_coverage",
+  "date": "2026-12-27",
+  "technique_base": {
+    "source": "MITRE ATT&CK Enterprise (STIX 2.1, github.com/mitre/cti)",
+    "bundle_snapshot": "2026-12-23",
+    "techniques": 706
+  },
+  "fixed_rules": {
+    "rule_entries": 31,
+    "distinct_techniques": 23
+  },
+  "config": {
+    "k": 5,
+    "embedding_model": "nomic-embed-text",
+    "default_thresholds": {
+      "hybrid": 0.9,
+      "dense": 0.72,
+      "tfidf": 0.3
+    }
+  },
+  "incidents": [
+    "incident_01"
+  ],
+  "backends": {
+    "tfidf": {
+      "threshold": 0.3,
+      "incidents": {
+        "incident_01": {
+          "events_file": "data/samples/canonical_events_incident_01.json",
+          "full_rules": {
+            "rules_only": {
+              "events": 15,
+              "events_with_technique": 15,
+              "event_coverage": 1.0,
+              "labelled_events": 15,
+              "event_exact": 13,
+              "event_parent": 13,
+              "retrieval_assigned": 0,
+              "retrieval_assigned_correct": 0,
+              "technique_precision": 1.0,
+              "technique_recall": 1.0,
+              "techniques_found": [
+                "T1003.001",
+                "T1003.006",
+                "T1041",
+                "T1059.001",
+                "T1070",
+                "T1070.004",
+                "T1071.001",
+                "T1074.001",
+                "T1078",
+                "T1105",
+                "T1560"
+              ],
+              "techniques_missed": [],
+              "techniques_extra": []
+            },
+            "rules_plus_rag": {
+              "events": 15,
+              "events_with_technique": 15,
+              "event_coverage": 1.0,
+              "labelled_events": 15,
+              "event_exact": 13,
+              "event_parent": 13,
+              "retrieval_assigned": 0,
+              "retrieval_assigned_correct": 0,
+              "technique_precision": 1.0,
+              "technique_recall": 1.0,
+              "techniques_found": [
+                "T1003.001",
+                "T1003.006",
+                "T1041",
+                "T1059.001",
+                "T1070",
+                "T1070.004",
+                "T1071.001",
+                "T1074.001",
+                "T1078",
+                "T1105",
+                "T1560"
+              ],
+              "techniques_missed": [],
+              "techniques_extra": []
+            }
+          },
+          "leave_one_out": {
+            "labelled_events": 15,
+            "rules_only_exact": 0,
+            "rules_only_uncovered": 13,
+            "rag_exact": 0,
+            "rag_parent": 0,
+            "rag_assigned": 0,
+            "rag_assigned_wrong": 0,
+            "in_top1": 2,
+            "in_top3": 4,
+            "in_top5": 4,
+            "per_technique": [
+              {
+                "technique_id": "T1003.001",
+                "events": 3,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 3,
+                "rag_exact": 0,
+                "rag_parent": 0,
+                "rag_assigned": 0,
+                "rag_assigned_wrong": 0,
+                "in_top1": 0,
+                "in_top3": 1,
+                "in_top5": 1,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00003",
+                    "top3": [
+                      [
+                        "T1218.011",
+                        0.1826
+                      ],
+                      [
+                        "T1218.002",
+                        0.1685
+                      ],
+                      [
+                        "T1218.007",
+                        0.1529
+                      ]
+                    ]
+                  },
+                  {
+                    "artifact_id": "evt_00004",
+                    "top3": [
+                      [
+                        "T1547.008",
+                        0.2997
+                      ],
+                      [
+                        "T1003.001",
+                        0.2894
+                      ],
+                      [
+                        "T1556",
+                        0.2073
+                      ]
+                    ]
+                  },
+                  {
+                    "artifact_id": "evt_00005",
+                    "top3": [
+                      [
+                        "T1055.012",
+                        0.1648
+                      ],
+                      [
+                        "T1556.001",
+                        0.1648
+                      ],
+                      [
+                        "T1055",
+                        0.1612
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "technique_id": "T1003.006",
+                "events": 3,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 3,
+                "rag_exact": 0,
+                "rag_parent": 0,
+                "rag_assigned": 0,
+                "rag_assigned_wrong": 0,
+                "in_top1": 2,
+                "in_top3": 2,
+                "in_top5": 2,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00006",
+                    "top3": [
+                      [
+                        "T1003.006",
+                        0.2374
+                      ],
+                      [
+                        "T1218.011",
+                        0.1565
+                      ],
+                      [
+                        "T1218.002",
+                        0.1444
+                      ]
+                    ]
+                  },
+                  {
+                    "artifact_id": "evt_00007",
+                    "top3": [
+                      [
+                        "T1011",
+                        0.2891
+                      ],
+                      [
+                        "T1070.007",
+                        0.2403
+                      ],
+                      [
+                        "T1218.003",
+                        0.2344
+                      ]
+                    ]
+                  },
+                  {
+                    "artifact_id": "evt_00008",
+                    "top3": [
+                      [
+                        "T1003.006",
+                        0.1833
+                      ],
+                      [
+                        "T1222",
+                        0.1623
+                      ],
+                      [
+                        "T1222.001",
+                        0.1574
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "technique_id": "T1041",
+                "events": 1,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 1,
+                "rag_exact": 0,
+                "rag_parent": 0,
+                "rag_assigned": 0,
+                "rag_assigned_wrong": 0,
+                "in_top1": 0,
+                "in_top3": 0,
+                "in_top5": 0,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00012",
+                    "top3": [
+                      [
+                        "T1011",
+                        0.2968
+                      ],
+                      [
+                        "T1070.007",
+                        0.2488
+                      ],
+                      [
+                        "T1016.001",
+                        0.216
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "technique_id": "T1059.001",
+                "events": 1,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 1,
+                "rag_exact": 0,
+                "rag_parent": 0,
+                "rag_assigned": 0,
+                "rag_assigned_wrong": 0,
+                "in_top1": 0,
+                "in_top3": 1,
+                "in_top5": 1,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00001",
+                    "top3": [
+                      [
+                        "T1546.013",
+                        0.2825
+                      ],
+                      [
+                        "T1059.001",
+                        0.2617
+                      ],
+                      [
+                        "T1059.009",
+                        0.1561
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "technique_id": "T1070",
+                "events": 1,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 1,
+                "rag_exact": 0,
+                "rag_parent": 0,
+                "rag_assigned": 0,
+                "rag_assigned_wrong": 0,
+                "in_top1": 0,
+                "in_top3": 0,
+                "in_top5": 0,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00014",
+                    "top3": [
+                      [
+                        "T1564.011",
+                        0.205
+                      ],
+                      [
+                        "T1218.011",
+                        0.1692
+                      ],
+                      [
+                        "T1218.002",
+                        0.1615
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "technique_id": "T1070.004",
+                "events": 1,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 1,
+                "rag_exact": 0,
+                "rag_parent": 0,
+                "rag_assigned": 0,
+                "rag_assigned_wrong": 0,
+                "in_top1": 0,
+                "in_top3": 0,
+                "in_top5": 0,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00015",
+                    "top3": [
+                      [
+                        "T1036.007",
+                        0.2102
+                      ],
+                      [
+                        "T1136.001",
+                        0.1527
+                      ],
+                      [
+                        "T1069.001",
+                        0.1416
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "technique_id": "T1071.001",
+                "events": 1,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 0,
+                "rag_exact": 0,
+                "rag_parent": 0,
+                "rag_assigned": 0,
+                "rag_assigned_wrong": 0,
+                "in_top1": 0,
+                "in_top3": 0,
+                "in_top5": 0,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00013",
+                    "top3": [
+                      [
+                        "T1011",
+                        0.3407
+                      ],
+                      [
+                        "T1070.007",
+                        0.2856
+                      ],
+                      [
+                        "T1016.001",
+                        0.2479
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "technique_id": "T1074.001",
+                "events": 1,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 1,
+                "rag_exact": 0,
+                "rag_parent": 0,
+                "rag_assigned": 0,
+                "rag_assigned_wrong": 0,
+                "in_top1": 0,
+                "in_top3": 0,
+                "in_top5": 0,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00010",
+                    "top3": [
+                      [
+                        "T1036.007",
+                        0.2052
+                      ],
+                      [
+                        "T1222",
+                        0.18
+                      ],
+                      [
+                        "T1222.001",
+                        0.1746
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "technique_id": "T1078",
+                "events": 1,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 1,
+                "rag_exact": 0,
+                "rag_parent": 0,
+                "rag_assigned": 0,
+                "rag_assigned_wrong": 0,
+                "in_top1": 0,
+                "in_top3": 0,
+                "in_top5": 0,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00009",
+                    "top3": [
+                      [
+                        "T1037.001",
+                        0.197
+                      ],
+                      [
+                        "T1037.003",
+                        0.1847
+                      ],
+                      [
+                        "T1685.005",
+                        0.1715
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "technique_id": "T1105",
+                "events": 1,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 1,
+                "rag_exact": 0,
+                "rag_parent": 0,
+                "rag_assigned": 0,
+                "rag_assigned_wrong": 0,
+                "in_top1": 0,
+                "in_top3": 0,
+                "in_top5": 0,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00002",
+                    "top3": [
+                      [
+                        "T1222",
+                        0.2387
+                      ],
+                      [
+                        "T1222.001",
+                        0.2315
+                      ],
+                      [
+                        "T1222.002",
+                        0.2304
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "technique_id": "T1560",
+                "events": 1,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 0,
+                "rag_exact": 0,
+                "rag_parent": 0,
+                "rag_assigned": 0,
+                "rag_assigned_wrong": 0,
+                "in_top1": 0,
+                "in_top3": 0,
+                "in_top5": 0,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00011",
+                    "top3": [
+                      [
+                        "T1546.013",
+                        0.205
+                      ],
+                      [
+                        "T1560.002",
+                        0.1946
+                      ],
+                      [
+                        "T1027.015",
+                        0.1903
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "retrieval_only": {
+            "labelled_events": 15,
+            "top1_exact": 2,
+            "top3_exact": 4,
+            "top5_exact": 4,
+            "top1_parent": 2,
+            "top3_parent": 5,
+            "top5_parent": 5
+          }
+        }
+      },
+      "benign_probes": {
+        "probes": 15,
+        "flagged_by_rules": 3,
+        "retrieval_assigned": 1,
+        "max_top1_score": 0.3565,
+        "assigned": [
+          {
+            "artifact_id": "benign_11",
+            "technique_id": "T1137.003",
+            "score": 0.3565
+          }
+        ],
+        "flagged_by_rules_ids": [
+          {
+            "artifact_id": "benign_06",
+            "technique_id": "T1078"
+          },
+          {
+            "artifact_id": "benign_08",
+            "technique_id": "T1070.004"
+          },
+          {
+            "artifact_id": "benign_12",
+            "technique_id": "T1041"
+          }
+        ]
+      },
+      "threshold_sweep": [
+        {
+          "threshold": 0.0,
+          "loo_events": 15,
+          "loo_assigned": 13,
+          "loo_assigned_correct": 2,
+          "loo_recovery": 0.133,
+          "loo_assignment_precision": 0.154,
+          "benign_false_positives": 12,
+          "benign_fp_rate": 0.8
+        },
+        {
+          "threshold": 0.2,
+          "loo_events": 15,
+          "loo_assigned": 9,
+          "loo_assigned_correct": 1,
+          "loo_recovery": 0.067,
+          "loo_assignment_precision": 0.111,
+          "benign_false_positives": 8,
+          "benign_fp_rate": 0.533
+        },
+        {
+          "threshold": 0.25,
+          "loo_events": 15,
+          "loo_assigned": 4,
+          "loo_assigned_correct": 0,
+          "loo_recovery": 0.0,
+          "loo_assignment_precision": 0.0,
+          "benign_false_positives": 3,
+          "benign_fp_rate": 0.2
+        },
+        {
+          "threshold": 0.3,
+          "loo_events": 15,
+          "loo_assigned": 0,
+          "loo_assigned_correct": 0,
+          "loo_recovery": 0.0,
+          "loo_assignment_precision": null,
+          "benign_false_positives": 1,
+          "benign_fp_rate": 0.067
+        },
+        {
+          "threshold": 0.35,
+          "loo_events": 15,
+          "loo_assigned": 0,
+          "loo_assigned_correct": 0,
+          "loo_recovery": 0.0,
+          "loo_assignment_precision": null,
+          "benign_false_positives": 1,
+          "benign_fp_rate": 0.067
+        },
+        {
+          "threshold": 0.4,
+          "loo_events": 15,
+          "loo_assigned": 0,
+          "loo_assigned_correct": 0,
+          "loo_recovery": 0.0,
+          "loo_assignment_precision": null,
+          "benign_false_positives": 0,
+          "benign_fp_rate": 0.0
+        },
+        {
+          "threshold": 0.6,
+          "loo_events": 15,
+          "loo_assigned": 0,
+          "loo_assigned_correct": 0,
+          "loo_recovery": 0.0,
+          "loo_assignment_precision": null,
+          "benign_false_positives": 0,
+          "benign_fp_rate": 0.0
+        },
+        {
+          "threshold": 0.7,
+          "loo_events": 15,
+          "loo_assigned": 0,
+          "loo_assigned_correct": 0,
+          "loo_recovery": 0.0,
+          "loo_assignment_precision": null,
+          "benign_false_positives": 0,
+          "benign_fp_rate": 0.0
+        },
+        {
+          "threshold": 0.72,
+          "loo_events": 15,
+          "loo_assigned": 0,
+          "loo_assigned_correct": 0,
+          "loo_recovery": 0.0,
+          "loo_assignment_precision": null,
+          "benign_false_positives": 0,
+          "benign_fp_rate": 0.0
+        },
+        {
+          "threshold": 0.75,
+          "loo_events": 15,
+          "loo_assigned": 0,
+          "loo_assigned_correct": 0,
+          "loo_recovery": 0.0,
+          "loo_assignment_precision": null,
+          "benign_false_positives": 0,
+          "benign_fp_rate": 0.0
+        },
+        {
+          "threshold": 0.8,
+          "loo_events": 15,
+          "loo_assigned": 0,
+          "loo_assigned_correct": 0,
+          "loo_recovery": 0.0,
+          "loo_assignment_precision": null,
+          "benign_false_positives": 0,
+          "benign_fp_rate": 0.0
+        },
+        {
+          "threshold": 0.85,
+          "loo_events": 15,
+          "loo_assigned": 0,
+          "loo_assigned_correct": 0,
+          "loo_recovery": 0.0,
+          "loo_assignment_precision": null,
+          "benign_false_positives": 0,
+          "benign_fp_rate": 0.0
+        },
+        {
+          "threshold": 0.9,
+          "loo_events": 15,
+          "loo_assigned": 0,
+          "loo_assigned_correct": 0,
+          "loo_recovery": 0.0,
+          "loo_assignment_precision": null,
+          "benign_false_positives": 0,
+          "benign_fp_rate": 0.0
+        },
+        {
+          "threshold": 0.95,
+          "loo_events": 15,
+          "loo_assigned": 0,
+          "loo_assigned_correct": 0,
+          "loo_recovery": 0.0,
+          "loo_assignment_precision": null,
+          "benign_false_positives": 0,
+          "benign_fp_rate": 0.0
+        },
+        {
+          "threshold": 1.0,
+          "loo_events": 15,
+          "loo_assigned": 0,
+          "loo_assigned_correct": 0,
+          "loo_recovery": 0.0,
+          "loo_assignment_precision": null,
+          "benign_false_positives": 0,
+          "benign_fp_rate": 0.0
+        }
+      ]
+    },
+    "hybrid": {
+      "threshold": 0.9,
+      "incidents": {
+        "incident_01": {
+          "events_file": "data/samples/canonical_events_incident_01.json",
+          "full_rules": {
+            "rules_only": {
+              "events": 15,
+              "events_with_technique": 15,
+              "event_coverage": 1.0,
+              "labelled_events": 15,
+              "event_exact": 13,
+              "event_parent": 13,
+              "retrieval_assigned": 0,
+              "retrieval_assigned_correct": 0,
+              "technique_precision": 1.0,
+              "technique_recall": 1.0,
+              "techniques_found": [
+                "T1003.001",
+                "T1003.006",
+                "T1041",
+                "T1059.001",
+                "T1070",
+                "T1070.004",
+                "T1071.001",
+                "T1074.001",
+                "T1078",
+                "T1105",
+                "T1560"
+              ],
+              "techniques_missed": [],
+              "techniques_extra": []
+            },
+            "rules_plus_rag": {
+              "events": 15,
+              "events_with_technique": 15,
+              "event_coverage": 1.0,
+              "labelled_events": 15,
+              "event_exact": 13,
+              "event_parent": 13,
+              "retrieval_assigned": 0,
+              "retrieval_assigned_correct": 0,
+              "technique_precision": 1.0,
+              "technique_recall": 1.0,
+              "techniques_found": [
+                "T1003.001",
+                "T1003.006",
+                "T1041",
+                "T1059.001",
+                "T1070",
+                "T1070.004",
+                "T1071.001",
+                "T1074.001",
+                "T1078",
+                "T1105",
+                "T1560"
+              ],
+              "techniques_missed": [],
+              "techniques_extra": []
+            }
+          },
+          "leave_one_out": {
+            "labelled_events": 15,
+            "rules_only_exact": 0,
+            "rules_only_uncovered": 13,
+            "rag_exact": 2,
+            "rag_parent": 2,
+            "rag_assigned": 2,
+            "rag_assigned_wrong": 0,
+            "in_top1": 3,
+            "in_top3": 5,
+            "in_top5": 5,
+            "per_technique": [
+              {
+                "technique_id": "T1003.001",
+                "events": 3,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 3,
+                "rag_exact": 1,
+                "rag_parent": 1,
+                "rag_assigned": 1,
+                "rag_assigned_wrong": 0,
+                "in_top1": 1,
+                "in_top3": 1,
+                "in_top5": 1,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00003",
+                    "top3": [
+                      [
+                        "T1546.012",
+                        0.8149
+                      ],
+                      [
+                        "T1547.012",
+                        0.8084
+                      ],
+                      [
+                        "T1055",
+                        0.8011
+                      ]
+                    ]
+                  },
+                  {
+                    "artifact_id": "evt_00004",
+                    "top3": [
+                      [
+                        "T1003.001",
+                        0.9966
+                      ],
+                      [
+                        "T1547.008",
+                        0.9936
+                      ],
+                      [
+                        "T1547.010",
+                        0.8021
+                      ]
+                    ]
+                  },
+                  {
+                    "artifact_id": "evt_00005",
+                    "top3": [
+                      [
+                        "T1055",
+                        0.7841
+                      ],
+                      [
+                        "T1673",
+                        0.7725
+                      ],
+                      [
+                        "T1055.003",
+                        0.7645
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "technique_id": "T1003.006",
+                "events": 3,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 3,
+                "rag_exact": 1,
+                "rag_parent": 1,
+                "rag_assigned": 1,
+                "rag_assigned_wrong": 0,
+                "in_top1": 2,
+                "in_top3": 2,
+                "in_top5": 2,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00006",
+                    "top3": [
+                      [
+                        "T1003.006",
+                        0.9022
+                      ],
+                      [
+                        "T1218.011",
+                        0.7583
+                      ],
+                      [
+                        "T1556.008",
+                        0.7425
+                      ]
+                    ]
+                  },
+                  {
+                    "artifact_id": "evt_00007",
+                    "top3": [
+                      [
+                        "T1011",
+                        0.8781
+                      ],
+                      [
+                        "T1070.007",
+                        0.8414
+                      ],
+                      [
+                        "T1090.001",
+                        0.8009
+                      ]
+                    ]
+                  },
+                  {
+                    "artifact_id": "evt_00008",
+                    "top3": [
+                      [
+                        "T1003.006",
+                        0.7695
+                      ],
+                      [
+                        "T1091",
+                        0.7219
+                      ],
+                      [
+                        "T1222",
+                        0.7177
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "technique_id": "T1041",
+                "events": 1,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 1,
+                "rag_exact": 0,
+                "rag_parent": 0,
+                "rag_assigned": 0,
+                "rag_assigned_wrong": 0,
+                "in_top1": 0,
+                "in_top3": 0,
+                "in_top5": 0,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00012",
+                    "top3": [
+                      [
+                        "T1011",
+                        0.8646
+                      ],
+                      [
+                        "T1016.001",
+                        0.8407
+                      ],
+                      [
+                        "T1070.007",
+                        0.8278
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "technique_id": "T1059.001",
+                "events": 1,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 1,
+                "rag_exact": 0,
+                "rag_parent": 0,
+                "rag_assigned": 0,
+                "rag_assigned_wrong": 0,
+                "in_top1": 0,
+                "in_top3": 1,
+                "in_top5": 1,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00001",
+                    "top3": [
+                      [
+                        "T1546.013",
+                        0.893
+                      ],
+                      [
+                        "T1059.001",
+                        0.8594
+                      ],
+                      [
+                        "T1216.002",
+                        0.757
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "technique_id": "T1070",
+                "events": 1,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 1,
+                "rag_exact": 0,
+                "rag_parent": 0,
+                "rag_assigned": 0,
+                "rag_assigned_wrong": 0,
+                "in_top1": 0,
+                "in_top3": 0,
+                "in_top5": 0,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00014",
+                    "top3": [
+                      [
+                        "T1564.011",
+                        0.8083
+                      ],
+                      [
+                        "T1546.012",
+                        0.7418
+                      ],
+                      [
+                        "T1055",
+                        0.7413
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "technique_id": "T1070.004",
+                "events": 1,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 1,
+                "rag_exact": 0,
+                "rag_parent": 0,
+                "rag_assigned": 0,
+                "rag_assigned_wrong": 0,
+                "in_top1": 0,
+                "in_top3": 1,
+                "in_top5": 1,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00015",
+                    "top3": [
+                      [
+                        "T1036.007",
+                        0.7851
+                      ],
+                      [
+                        "T1070.004",
+                        0.767
+                      ],
+                      [
+                        "T1005",
+                        0.7611
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "technique_id": "T1071.001",
+                "events": 1,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 0,
+                "rag_exact": 0,
+                "rag_parent": 0,
+                "rag_assigned": 0,
+                "rag_assigned_wrong": 0,
+                "in_top1": 0,
+                "in_top3": 0,
+                "in_top5": 0,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00013",
+                    "top3": [
+                      [
+                        "T1011",
+                        0.9405
+                      ],
+                      [
+                        "T1016.001",
+                        0.9373
+                      ],
+                      [
+                        "T1070.007",
+                        0.9171
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "technique_id": "T1074.001",
+                "events": 1,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 1,
+                "rag_exact": 0,
+                "rag_parent": 0,
+                "rag_assigned": 0,
+                "rag_assigned_wrong": 0,
+                "in_top1": 0,
+                "in_top3": 0,
+                "in_top5": 0,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00010",
+                    "top3": [
+                      [
+                        "T1036.007",
+                        0.7528
+                      ],
+                      [
+                        "T1005",
+                        0.7343
+                      ],
+                      [
+                        "T1003",
+                        0.7316
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "technique_id": "T1078",
+                "events": 1,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 1,
+                "rag_exact": 0,
+                "rag_parent": 0,
+                "rag_assigned": 0,
+                "rag_assigned_wrong": 0,
+                "in_top1": 0,
+                "in_top3": 0,
+                "in_top5": 0,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00009",
+                    "top3": [
+                      [
+                        "T1037.001",
+                        0.8656
+                      ],
+                      [
+                        "T1037.003",
+                        0.8654
+                      ],
+                      [
+                        "T1547",
+                        0.8187
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "technique_id": "T1105",
+                "events": 1,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 1,
+                "rag_exact": 0,
+                "rag_parent": 0,
+                "rag_assigned": 0,
+                "rag_assigned_wrong": 0,
+                "in_top1": 0,
+                "in_top3": 0,
+                "in_top5": 0,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00002",
+                    "top3": [
+                      [
+                        "T1005",
+                        0.7894
+                      ],
+                      [
+                        "T1136.001",
+                        0.7637
+                      ],
+                      [
+                        "T1222",
+                        0.7594
+                      ]
+                    ]
+                  }
+                ]
+              },
+              {
+                "technique_id": "T1560",
+                "events": 1,
+                "rules_only_exact": 0,
+                "rules_only_uncovered": 0,
+                "rag_exact": 0,
+                "rag_parent": 0,
+                "rag_assigned": 0,
+                "rag_assigned_wrong": 0,
+                "in_top1": 0,
+                "in_top3": 0,
+                "in_top5": 0,
+                "candidates": [
+                  {
+                    "artifact_id": "evt_00011",
+                    "top3": [
+                      [
+                        "T1546.013",
+                        0.8401
+                      ],
+                      [
+                        "T1560.001",
+                        0.8367
+                      ],
+                      [
+                        "T1059.001",
+                        0.8167
+                      ]
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "retrieval_only": {
+            "labelled_events": 15,
+            "top1_exact": 3,
+            "top3_exact": 5,
+            "top5_exact": 5,
+            "top1_parent": 3,
+            "top3_parent": 6,
+            "top5_parent": 6
+          }
+        }
+      },
+      "benign_probes": {
+        "probes": 15,
+        "flagged_by_rules": 3,
+        "retrieval_assigned": 1,
+        "max_top1_score": 1.0952,
+        "assigned": [
+          {
+            "artifact_id": "benign_11",
+            "technique_id": "T1137.003",
+            "score": 1.0952
+          }
+        ],
+        "flagged_by_rules_ids": [
+          {
+            "artifact_id": "benign_06",
+            "technique_id": "T1078"
+          },
+          {
+            "artifact_id": "benign_08",
+            "technique_id": "T1070.004"
+          },
+          {
+            "artifact_id": "benign_12",
+            "technique_id": "T1041"
+          }
+        ]
+      },
+      "threshold_sweep": [
+        {
+          "threshold": 0.0,
+          "loo_events": 15,
+          "loo_assigned": 13,
+          "loo_assigned_correct": 3,
+          "loo_recovery": 0.2,
+          "loo_assignment_precision": 0.231,
+          "benign_false_positives": 12,
+          "benign_fp_rate": 0.8
+        },
+        {
+          "threshold": 0.2,
+          "loo_events": 15,
+          "loo_assigned": 13,
+          "loo_assigned_correct": 3,
+          "loo_recovery": 0.2,
+          "loo_assignment_precision": 0.231,
+          "benign_false_positives": 12,
+          "benign_fp_rate": 0.8
+        },
+        {
+          "threshold": 0.25,
+          "loo_events": 15,
+          "loo_assigned": 13,
+          "loo_assigned_correct": 3,
+          "loo_recovery": 0.2,
+          "loo_assignment_precision": 0.231,
+          "benign_false_positives": 12,
+          "benign_fp_rate": 0.8
+        },
+        {
+          "threshold": 0.3,
+          "loo_events": 15,
+          "loo_assigned": 13,
+          "loo_assigned_correct": 3,
+          "loo_recovery": 0.2,
+          "loo_assignment_precision": 0.231,
+          "benign_false_positives": 12,
+          "benign_fp_rate": 0.8
+        },
+        {
+          "threshold": 0.35,
+          "loo_events": 15,
+          "loo_assigned": 13,
+          "loo_assigned_correct": 3,
+          "loo_recovery": 0.2,
+          "loo_assignment_precision": 0.231,
+          "benign_false_positives": 12,
+          "benign_fp_rate": 0.8
+        },
+        {
+          "threshold": 0.4,
+          "loo_events": 15,
+          "loo_assigned": 13,
+          "loo_assigned_correct": 3,
+          "loo_recovery": 0.2,
+          "loo_assignment_precision": 0.231,
+          "benign_false_positives": 12,
+          "benign_fp_rate": 0.8
+        },
+        {
+          "threshold": 0.6,
+          "loo_events": 15,
+          "loo_assigned": 13,
+          "loo_assigned_correct": 3,
+          "loo_recovery": 0.2,
+          "loo_assignment_precision": 0.231,
+          "benign_false_positives": 12,
+          "benign_fp_rate": 0.8
+        },
+        {
+          "threshold": 0.7,
+          "loo_events": 15,
+          "loo_assigned": 13,
+          "loo_assigned_correct": 3,
+          "loo_recovery": 0.2,
+          "loo_assignment_precision": 0.231,
+          "benign_false_positives": 10,
+          "benign_fp_rate": 0.667
+        },
+        {
+          "threshold": 0.72,
+          "loo_events": 15,
+          "loo_assigned": 13,
+          "loo_assigned_correct": 3,
+          "loo_recovery": 0.2,
+          "loo_assignment_precision": 0.231,
+          "benign_false_positives": 10,
+          "benign_fp_rate": 0.667
+        },
+        {
+          "threshold": 0.75,
+          "loo_events": 15,
+          "loo_assigned": 13,
+          "loo_assigned_correct": 3,
+          "loo_recovery": 0.2,
+          "loo_assignment_precision": 0.231,
+          "benign_false_positives": 9,
+          "benign_fp_rate": 0.6
+        },
+        {
+          "threshold": 0.8,
+          "loo_events": 15,
+          "loo_assigned": 8,
+          "loo_assigned_correct": 2,
+          "loo_recovery": 0.133,
+          "loo_assignment_precision": 0.25,
+          "benign_false_positives": 3,
+          "benign_fp_rate": 0.2
+        },
+        {
+          "threshold": 0.85,
+          "loo_events": 15,
+          "loo_assigned": 6,
+          "loo_assigned_correct": 2,
+          "loo_recovery": 0.133,
+          "loo_assignment_precision": 0.333,
+          "benign_false_positives": 3,
+          "benign_fp_rate": 0.2
+        },
+        {
+          "threshold": 0.9,
+          "loo_events": 15,
+          "loo_assigned": 2,
+          "loo_assigned_correct": 2,
+          "loo_recovery": 0.133,
+          "loo_assignment_precision": 1.0,
+          "benign_false_positives": 1,
+          "benign_fp_rate": 0.067
+        },
+        {
+          "threshold": 0.95,
+          "loo_events": 15,
+          "loo_assigned": 1,
+          "loo_assigned_correct": 1,
+          "loo_recovery": 0.067,
+          "loo_assignment_precision": 1.0,
+          "benign_false_positives": 1,
+          "benign_fp_rate": 0.067
+        },
+        {
+          "threshold": 1.0,
+          "loo_events": 15,
+          "loo_assigned": 0,
+          "loo_assigned_correct": 0,
+          "loo_recovery": 0.0,
+          "loo_assignment_precision": null,
+          "benign_false_positives": 1,
+          "benign_fp_rate": 0.067
+        }
+      ]
+    }
+  },
+  "notes": [
+    "Retrieval never sees the raw log line or any label field; labels are used only for scoring.",
+    "Query format, embedding text, hybrid scoring and the hybrid threshold were chosen while looking at incident_01, so incident_01 numbers are optimistic. Later incidents are the unbiased test.",
+    "Retrieval scores measure similarity to a technique, not maliciousness: benign events overlap with true hits in score. The hybrid threshold 0.90 was the lowest with full assignment precision in the leave-one-out sweep; it still assigns 1 of 15 benign probes (outlook.exe -> an Office Application Startup: Outlook technique, a product-name match). See threshold_sweep.",
+    "Tried and dropped: LLM query rewriting (HyDE) with local llama3.2:3b did not improve top-1 on incident_01 (0-1/15 vs 3/15), and llama3.1 8B did not fit in memory beside the embedder."
+  ]
+}
