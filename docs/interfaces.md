@@ -1,6 +1,6 @@
-# Phase 2 agent interfaces (draft for team review)
+# Phase 2 agent interfaces (Agreed)
 
-**Status:** Proposed by Shahal. Shikha and Nahal must review the message contract before this is treated as agreed. The five agent wrappers and coordinator now implement this draft; team approval is still pending.
+**Status:** Interface contract reviewed and agreed by Shahal, Shikha and Nahal.
 
 ## Shared message
 
@@ -54,13 +54,15 @@ Both the uploaded `src/ai/embed_provider.py` and
 default local embedding model. Propose keeping this common model, using
 local Ollama only. No cloud APIs.
 
-## Decisions requiring team confirmation
+## Agreed Decisions
 
-- Agree on the field names and stage input/output table.
-- Nahal: confirm the correlation module and parameter used to enable RAG.
-- Shikha: confirm the semantic verifier mode and mapping of verification
-  statuses into Review 2 report verdicts.
-- Confirm the shared local embedding model.
+- Shared JSON-compatible state for all agents.
+- Correlation uses src/detect/detect.py with optional RAG.
+- Verification supports legacy, lexical, semantic and hybrid modes.
+- Shared local embedding model: nomic-embed-text via Ollama.
+- Existing artifact IDs and evidence fields must be preserved.
+
+
 
 
 ## Running the implemented multi-agent pipeline
