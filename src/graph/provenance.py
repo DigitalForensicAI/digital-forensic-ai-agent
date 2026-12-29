@@ -10,6 +10,8 @@ import matplotlib.pyplot as plt
 def load_events(path):
     with open(path) as f:
         data = json.load(f)
+    if isinstance(data, list):
+        return "incident_01", data
     return data.get("case_id", "unknown"), data.get("events", [])
 
 
