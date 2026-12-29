@@ -1,0 +1,196 @@
+{
+  "incident_id": "incident_02",
+  "title": "Phishing -> credential theft -> lateral movement -> exfiltration (Windows domain)",
+  "provenance": "synthetic - constructed in the documented style; not a captured real incident",
+  "summary": "Constructed incident extending the Review 1 scenario (same hosts/user) to the kill-chain stages incident_01 lacked: phishing entry, persistence, discovery and lateral movement.",
+  "counts": {
+    "events": 19,
+    "stages": 10,
+    "distinct_techniques": 16
+  },
+  "stages": [
+    {
+      "tactic": "Initial Access",
+      "narrative": "A macro-enabled Word attachment (invoice_may.docm) was opened on WORKSTATION5.",
+      "supporting_artifact_ids": [
+        "evt_00001"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1566.001",
+          "technique_name": "Phishing: Spearphishing Attachment"
+        }
+      ],
+      "start_time": "2020-05-01T18:00:05Z",
+      "end_time": "2020-05-01T18:00:05Z"
+    },
+    {
+      "tactic": "Execution",
+      "narrative": "The macro launched an encoded, hidden PowerShell command; later cmd.exe was run on WORKSTATION12 through WMI.",
+      "supporting_artifact_ids": [
+        "evt_00002",
+        "evt_00013"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1059.001",
+          "technique_name": "Command and Scripting Interpreter: PowerShell"
+        },
+        {
+          "technique_id": "T1047",
+          "technique_name": "Windows Management Instrumentation"
+        }
+      ],
+      "start_time": "2020-05-01T18:00:12Z",
+      "end_time": "2020-05-01T18:03:40Z"
+    },
+    {
+      "tactic": "Persistence",
+      "narrative": "A scheduled task (WinUpdateCheck) was created to re-run the dropped executable m.exe at every logon.",
+      "supporting_artifact_ids": [
+        "evt_00004"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1053.005",
+          "technique_name": "Scheduled Task/Job: Scheduled Task"
+        }
+      ],
+      "start_time": "2020-05-01T18:01:10Z",
+      "end_time": "2020-05-01T18:01:10Z"
+    },
+    {
+      "tactic": "Defense Evasion",
+      "narrative": "The attacker logged on to the domain controller with the stolen account and afterwards deleted the archive and the credential dump file.",
+      "supporting_artifact_ids": [
+        "evt_00011",
+        "evt_00018",
+        "evt_00019"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1078",
+          "technique_name": "Valid Accounts"
+        },
+        {
+          "technique_id": "T1070.004",
+          "technique_name": "Indicator Removal: File Deletion"
+        }
+      ],
+      "start_time": "2020-05-01T18:03:05Z",
+      "end_time": "2020-05-01T18:06:30Z"
+    },
+    {
+      "tactic": "Credential Access",
+      "narrative": "m.exe (Mimikatz) dumped credentials from LSASS memory, then ran a DCSync against DC01 for the krbtgt account.",
+      "supporting_artifact_ids": [
+        "evt_00007",
+        "evt_00008",
+        "evt_00009",
+        "evt_00010"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1003.001",
+          "technique_name": "OS Credential Dumping: LSASS Memory"
+        },
+        {
+          "technique_id": "T1003.006",
+          "technique_name": "OS Credential Dumping: DCSync"
+        }
+      ],
+      "start_time": "2020-05-01T18:02:30Z",
+      "end_time": "2020-05-01T18:03:01Z"
+    },
+    {
+      "tactic": "Discovery",
+      "narrative": "whoami /all and a Domain Admins group query were run to learn the account's privileges.",
+      "supporting_artifact_ids": [
+        "evt_00005",
+        "evt_00006"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1033",
+          "technique_name": "System Owner/User Discovery"
+        },
+        {
+          "technique_id": "T1069.002",
+          "technique_name": "Permission Groups Discovery: Domain Groups"
+        }
+      ],
+      "start_time": "2020-05-01T18:01:40Z",
+      "end_time": "2020-05-01T18:02:00Z"
+    },
+    {
+      "tactic": "Lateral Movement",
+      "narrative": "The attacker connected to the ADMIN$ share of WORKSTATION12 (10.1.2.75) with the stolen account.",
+      "supporting_artifact_ids": [
+        "evt_00012"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1021.002",
+          "technique_name": "Remote Services: SMB/Windows Admin Shares"
+        }
+      ],
+      "start_time": "2020-05-01T18:03:20Z",
+      "end_time": "2020-05-01T18:03:20Z"
+    },
+    {
+      "tactic": "Collection",
+      "narrative": "Credential output was staged to a local file and compressed into out.zip.",
+      "supporting_artifact_ids": [
+        "evt_00014",
+        "evt_00015"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1074.001",
+          "technique_name": "Data Staged: Local Data Staging"
+        },
+        {
+          "technique_id": "T1560",
+          "technique_name": "Archive Collected Data"
+        }
+      ],
+      "start_time": "2020-05-01T18:04:40Z",
+      "end_time": "2020-05-01T18:05:10Z"
+    },
+    {
+      "tactic": "Command and Control",
+      "narrative": "The tool m.exe was written to disk by PowerShell and the perimeter firewall allowed HTTPS to the external IP 203.0.113.55.",
+      "supporting_artifact_ids": [
+        "evt_00003",
+        "evt_00017"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1105",
+          "technique_name": "Ingress Tool Transfer"
+        },
+        {
+          "technique_id": "T1071.001",
+          "technique_name": "Application Layer Protocol: Web Protocols"
+        }
+      ],
+      "start_time": "2020-05-01T18:00:40Z",
+      "end_time": "2020-05-01T18:05:41Z"
+    },
+    {
+      "tactic": "Exfiltration",
+      "narrative": "The archive was sent out over an outbound HTTPS connection to 203.0.113.55:443.",
+      "supporting_artifact_ids": [
+        "evt_00016"
+      ],
+      "techniques": [
+        {
+          "technique_id": "T1041",
+          "technique_name": "Exfiltration Over C2 Channel"
+        }
+      ],
+      "start_time": "2020-05-01T18:05:40Z",
+      "end_time": "2020-05-01T18:05:40Z"
+    }
+  ]
+}
