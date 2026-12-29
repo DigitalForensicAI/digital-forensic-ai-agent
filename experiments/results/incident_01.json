@@ -1,11 +1,11 @@
 {
   "incident_id": "incident_01",
   "case_id": "incident_01",
-  "evaluated_at": "2026-12-28T17:38:33Z",
+  "evaluated_at": "2026-12-29T03:16:35Z",
   "architecture": "multi_agent",
-  "rag_enabled": false,
-  "rag_backend": null,
-  "source_path": "data/samples/correlations_incident_01.json",
+  "rag_enabled": true,
+  "rag_backend": "hybrid",
+  "source_path": "data/samples/canonical_events_incident_01.json",
   "ground_truth_path": "data/samples/incident_01_ground_truth.json",
   "pipeline_stats": {
     "total_events": 15,
@@ -19,51 +19,51 @@
         "step": 1,
         "agent": "CollectorAgent",
         "next_agent": "CorrelationAgent",
-        "started_at": "2026-12-28T17:37:36.850865+00:00",
+        "started_at": "2026-12-29T03:15:45.291949+00:00",
         "events_in": null,
         "status": "completed",
         "events_out": 15,
-        "duration_ms": 1.103
+        "duration_ms": 0.732
       },
       {
         "step": 2,
         "agent": "CorrelationAgent",
         "next_agent": "GraphAgent",
-        "started_at": "2026-12-28T17:37:36.852014+00:00",
+        "started_at": "2026-12-29T03:15:45.292752+00:00",
         "events_in": 15,
         "status": "completed",
         "events_out": 15,
-        "duration_ms": 0.045
+        "duration_ms": 226.277
       },
       {
         "step": 3,
         "agent": "GraphAgent",
         "next_agent": "HypothesisAgent",
-        "started_at": "2026-12-28T17:37:36.852085+00:00",
+        "started_at": "2026-12-29T03:15:45.519070+00:00",
         "events_in": 15,
         "status": "completed",
         "events_out": 15,
-        "duration_ms": 548.433
+        "duration_ms": 545.472
       },
       {
         "step": 4,
         "agent": "HypothesisAgent",
         "next_agent": "VerificationAgent",
-        "started_at": "2026-12-28T17:37:37.400550+00:00",
+        "started_at": "2026-12-29T03:15:46.064585+00:00",
         "events_in": 15,
         "status": "completed",
         "events_out": 15,
-        "duration_ms": 421.414
+        "duration_ms": 454.819
       },
       {
         "step": 5,
         "agent": "VerificationAgent",
         "next_agent": null,
-        "started_at": "2026-12-28T17:37:37.821995+00:00",
+        "started_at": "2026-12-29T03:15:46.519440+00:00",
         "events_in": 15,
         "status": "completed",
         "events_out": 15,
-        "duration_ms": 6.537
+        "duration_ms": 6.88
       }
     ]
   },

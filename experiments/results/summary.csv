@@ -1,2 +1,5 @@
 incident_id,architecture,events,detected_vs_expected,precision,recall,f1_score,rag_only_hits,claim_grounding,lexical_grounding,semantic_grounding,semantic_available,verdicts_gmu,probe_accuracy,probe_catch_rate
 incident_01,multi_agent,15,11/11,1.0,1.0,1.0,0,1.0,0.333,1.0,True,6/0/0,1.0,1.0
+incident_02,multi_agent,19,13/16,0.923,0.75,0.828,0,1.0,0.429,1.0,True,7/0/0,1.0,1.0
+incident_03,multi_agent,16,8/11,0.625,0.455,0.527,1,1.0,0.4,0.8,True,5/0/0,1.0,1.0
+incident_04,multi_agent,15,8/13,0.625,0.385,0.476,4,1.0,0.167,0.667,True,6/0/0,1.0,1.0

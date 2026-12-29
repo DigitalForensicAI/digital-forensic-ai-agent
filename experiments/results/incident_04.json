@@ -1,0 +1,485 @@
+{
+  "incident_id": "incident_04",
+  "case_id": "incident_04",
+  "evaluated_at": "2026-12-29T03:19:11Z",
+  "architecture": "multi_agent",
+  "rag_enabled": true,
+  "rag_backend": "hybrid",
+  "source_path": "data/samples/correlations_incident_04.json",
+  "ground_truth_path": "data/samples/incident_04_ground_truth.json",
+  "pipeline_stats": {
+    "total_events": 15,
+    "graph_nodes": 28,
+    "graph_edges": 11,
+    "hypothesis_stages": 6,
+    "report_rendered_chars": 8946,
+    "handoff_steps": 5,
+    "handoff_log": [
+      {
+        "step": 1,
+        "agent": "CollectorAgent",
+        "next_agent": "CorrelationAgent",
+        "started_at": "2026-12-29T03:18:18.465403+00:00",
+        "events_in": 15,
+        "status": "completed",
+        "events_out": 15,
+        "duration_ms": 0.018
+      },
+      {
+        "step": 2,
+        "agent": "CorrelationAgent",
+        "next_agent": "GraphAgent",
+        "started_at": "2026-12-29T03:18:18.465446+00:00",
+        "events_in": 15,
+        "status": "completed",
+        "events_out": 15,
+        "duration_ms": 23323.551
+      },
+      {
+        "step": 3,
+        "agent": "GraphAgent",
+        "next_agent": "HypothesisAgent",
+        "started_at": "2026-12-29T03:18:41.789027+00:00",
+        "events_in": 15,
+        "status": "completed",
+        "events_out": 15,
+        "duration_ms": 522.492
+      },
+      {
+        "step": 4,
+        "agent": "HypothesisAgent",
+        "next_agent": "VerificationAgent",
+        "started_at": "2026-12-29T03:18:42.311561+00:00",
+        "events_in": 15,
+        "status": "completed",
+        "events_out": 15,
+        "duration_ms": 0.186
+      },
+      {
+        "step": 5,
+        "agent": "VerificationAgent",
+        "next_agent": null,
+        "started_at": "2026-12-29T03:18:42.311767+00:00",
+        "events_in": 15,
+        "status": "completed",
+        "events_out": 15,
+        "duration_ms": 2.461
+      }
+    ]
+  },
+  "correlation": {
+    "ground_truth_available": true,
+    "true_positives": 5,
+    "false_positives": 3,
+    "false_negatives": 8,
+    "precision": 0.625,
+    "recall": 0.385,
+    "f1_score": 0.476,
+    "detected_techniques": [
+      "T1003.008",
+      "T1070.004",
+      "T1078",
+      "T1082",
+      "T1098.004",
+      "T1105",
+      "T1548.003",
+      "T1552.003"
+    ],
+    "expected_techniques": [
+      "T1048",
+      "T1053.003",
+      "T1059.004",
+      "T1070.003",
+      "T1070.004",
+      "T1078.003",
+      "T1082",
+      "T1087.001",
+      "T1098.004",
+      "T1105",
+      "T1110.001",
+      "T1548.003",
+      "T1560.001"
+    ],
+    "tp_techniques": [
+      "T1070.004",
+      "T1082",
+      "T1098.004",
+      "T1105",
+      "T1548.003"
+    ],
+    "fp_techniques": [
+      "T1003.008",
+      "T1078",
+      "T1552.003"
+    ],
+    "fn_techniques": [
+      "T1048",
+      "T1053.003",
+      "T1059.004",
+      "T1070.003",
+      "T1078.003",
+      "T1087.001",
+      "T1110.001",
+      "T1560.001"
+    ],
+    "comparison_table": [
+      {
+        "technique_id": "T1003.008",
+        "detected": true,
+        "expected": false,
+        "status": "False Positive (Spurious)"
+      },
+      {
+        "technique_id": "T1048",
+        "detected": false,
+        "expected": true,
+        "status": "False Negative (Missed)"
+      },
+      {
+        "technique_id": "T1053.003",
+        "detected": false,
+        "expected": true,
+        "status": "False Negative (Missed)"
+      },
+      {
+        "technique_id": "T1059.004",
+        "detected": false,
+        "expected": true,
+        "status": "False Negative (Missed)"
+      },
+      {
+        "technique_id": "T1070.003",
+        "detected": false,
+        "expected": true,
+        "status": "False Negative (Missed)"
+      },
+      {
+        "technique_id": "T1070.004",
+        "detected": true,
+        "expected": true,
+        "status": "True Positive (Correct)"
+      },
+      {
+        "technique_id": "T1078",
+        "detected": true,
+        "expected": false,
+        "status": "False Positive (Spurious)"
+      },
+      {
+        "technique_id": "T1078.003",
+        "detected": false,
+        "expected": true,
+        "status": "False Negative (Missed)"
+      },
+      {
+        "technique_id": "T1082",
+        "detected": true,
+        "expected": true,
+        "status": "True Positive (Correct)"
+      },
+      {
+        "technique_id": "T1087.001",
+        "detected": false,
+        "expected": true,
+        "status": "False Negative (Missed)"
+      },
+      {
+        "technique_id": "T1098.004",
+        "detected": true,
+        "expected": true,
+        "status": "True Positive (Correct)"
+      },
+      {
+        "technique_id": "T1105",
+        "detected": true,
+        "expected": true,
+        "status": "True Positive (Correct)"
+      },
+      {
+        "technique_id": "T1110.001",
+        "detected": false,
+        "expected": true,
+        "status": "False Negative (Missed)"
+      },
+      {
+        "technique_id": "T1548.003",
+        "detected": true,
+        "expected": true,
+        "status": "True Positive (Correct)"
+      },
+      {
+        "technique_id": "T1552.003",
+        "detected": true,
+        "expected": false,
+        "status": "False Positive (Spurious)"
+      },
+      {
+        "technique_id": "T1560.001",
+        "detected": false,
+        "expected": true,
+        "status": "False Negative (Missed)"
+      }
+    ],
+    "breakdown": {
+      "total_events": 15,
+      "suspicious_events": 8,
+      "ioc_matched_events": 0,
+      "unique_techniques": 8,
+      "rule_matched_techniques": [
+        "T1070.004",
+        "T1078",
+        "T1082",
+        "T1105"
+      ],
+      "retrieval_sourced_techniques": [
+        "T1003.008",
+        "T1098.004",
+        "T1548.003",
+        "T1552.003"
+      ],
+      "retrieval_only_techniques": [
+        "T1003.008",
+        "T1098.004",
+        "T1548.003",
+        "T1552.003"
+      ]
+    }
+  },
+  "verifiers": {
+    "claim_verifier": {
+      "total_claims": 6,
+      "grounded_claims": 6,
+      "mismatched_claims": 0,
+      "unsupported_claims": 0,
+      "verdict_counts": {
+        "grounded": 6,
+        "mismatched": 0,
+        "unsupported": 0
+      },
+      "grounding_score": 1.0,
+      "citation_validity_rate": 1.0,
+      "parameter_checks_total": 6,
+      "parameter_checks_passed": 6,
+      "mode": null,
+      "semantic_available": null,
+      "labeled_claims": 0,
+      "true_accepts": null,
+      "false_accepts": null,
+      "true_rejects": null,
+      "false_rejects": null,
+      "verifier_accuracy": null,
+      "catch_rate": null,
+      "false_alarm_rate": null
+    },
+    "semantic_lexical": {
+      "total_claims": 6,
+      "grounded_claims": 1,
+      "mismatched_claims": 5,
+      "unsupported_claims": 0,
+      "verdict_counts": {
+        "grounded": 1,
+        "mismatched": 5,
+        "unsupported": 0
+      },
+      "grounding_score": 0.167,
+      "citation_validity_rate": 1.0,
+      "parameter_checks_total": 6,
+      "parameter_checks_passed": 1,
+      "mode": "lexical",
+      "semantic_available": null,
+      "labeled_claims": 0,
+      "true_accepts": null,
+      "false_accepts": null,
+      "true_rejects": null,
+      "false_rejects": null,
+      "verifier_accuracy": null,
+      "catch_rate": null,
+      "false_alarm_rate": null
+    },
+    "semantic_embedding": {
+      "total_claims": 6,
+      "grounded_claims": 4,
+      "mismatched_claims": 2,
+      "unsupported_claims": 0,
+      "verdict_counts": {
+        "grounded": 4,
+        "mismatched": 2,
+        "unsupported": 0
+      },
+      "grounding_score": 0.667,
+      "citation_validity_rate": 1.0,
+      "parameter_checks_total": 6,
+      "parameter_checks_passed": 4,
+      "mode": "semantic",
+      "semantic_available": true,
+      "labeled_claims": 0,
+      "true_accepts": null,
+      "false_accepts": null,
+      "true_rejects": null,
+      "false_rejects": null,
+      "verifier_accuracy": null,
+      "catch_rate": null,
+      "false_alarm_rate": null
+    },
+    "semantic_hybrid": {
+      "total_claims": 6,
+      "grounded_claims": 4,
+      "mismatched_claims": 2,
+      "unsupported_claims": 0,
+      "verdict_counts": {
+        "grounded": 4,
+        "mismatched": 2,
+        "unsupported": 0
+      },
+      "grounding_score": 0.667,
+      "citation_validity_rate": 1.0,
+      "parameter_checks_total": 6,
+      "parameter_checks_passed": 4,
+      "mode": "hybrid",
+      "semantic_available": true,
+      "labeled_claims": 0,
+      "true_accepts": null,
+      "false_accepts": null,
+      "true_rejects": null,
+      "false_rejects": null,
+      "verifier_accuracy": null,
+      "catch_rate": null,
+      "false_alarm_rate": null
+    }
+  },
+  "grounding": {
+    "claim_verifier": {
+      "case_id": "sample_verification",
+      "total_claims": 6,
+      "grounded_claims": 6,
+      "weak_claims": 0,
+      "unsupported_claims": 0,
+      "grounding_score": 1.0,
+      "total_citations": 6,
+      "valid_citations": 6,
+      "citation_validity_rate": 1.0,
+      "flagged_claims": []
+    },
+    "semantic_lexical": {
+      "case_id": "incident_04",
+      "total_claims": 6,
+      "grounded_claims": 1,
+      "weak_claims": 5,
+      "unsupported_claims": 0,
+      "grounding_score": 0.167,
+      "total_citations": 8,
+      "valid_citations": 8,
+      "citation_validity_rate": 1.0,
+      "flagged_claims": [
+        "bash established persistence via 1 action(s) on LNX-WEB01.",
+        "sudo escalated privileges via 1 action(s) on LNX-WEB01.",
+        "rm, sshd took 2 action(s) to evade defenses or remove traces on LNX-WEB01.",
+        "curl communicated with external infrastructure via 1 action(s) from LNX-WEB01.",
+        "bash performed 1 action(s) on LNX-WEB01."
+      ]
+    },
+    "semantic_embedding": {
+      "case_id": "incident_04",
+      "total_claims": 6,
+      "grounded_claims": 4,
+      "weak_claims": 2,
+      "unsupported_claims": 0,
+      "grounding_score": 0.667,
+      "total_citations": 8,
+      "valid_citations": 8,
+      "citation_validity_rate": 1.0,
+      "flagged_claims": [
+        "bash established persistence via 1 action(s) on LNX-WEB01.",
+        "sudo escalated privileges via 1 action(s) on LNX-WEB01."
+      ]
+    }
+  },
+  "verifier_probe": {
+    "expected_valid": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+    ],
+    "claim_verifier": {
+      "total_claims": 9,
+      "grounded_claims": 6,
+      "mismatched_claims": 2,
+      "unsupported_claims": 1,
+      "verdict_counts": {
+        "grounded": 6,
+        "mismatched": 2,
+        "unsupported": 1
+      },
+      "grounding_score": 0.67,
+      "citation_validity_rate": 0.889,
+      "parameter_checks_total": 9,
+      "parameter_checks_passed": 6,
+      "mode": null,
+      "semantic_available": null,
+      "labeled_claims": 9,
+      "true_accepts": 6,
+      "false_accepts": 0,
+      "true_rejects": 3,
+      "false_rejects": 0,
+      "verifier_accuracy": 1.0,
+      "catch_rate": 1.0,
+      "false_alarm_rate": 0.0
+    },
+    "semantic_verifier_lexical": {
+      "total_claims": 9,
+      "grounded_claims": 1,
+      "mismatched_claims": 7,
+      "unsupported_claims": 1,
+      "verdict_counts": {
+        "grounded": 1,
+        "mismatched": 7,
+        "unsupported": 1
+      },
+      "grounding_score": 0.111,
+      "citation_validity_rate": 0.909,
+      "parameter_checks_total": 9,
+      "parameter_checks_passed": 1,
+      "mode": "lexical",
+      "semantic_available": null,
+      "labeled_claims": 9,
+      "true_accepts": 1,
+      "false_accepts": 0,
+      "true_rejects": 3,
+      "false_rejects": 5,
+      "verifier_accuracy": 0.444,
+      "catch_rate": 1.0,
+      "false_alarm_rate": 0.833
+    },
+    "semantic_verifier_semantic": {
+      "total_claims": 9,
+      "grounded_claims": 4,
+      "mismatched_claims": 4,
+      "unsupported_claims": 1,
+      "verdict_counts": {
+        "grounded": 4,
+        "mismatched": 4,
+        "unsupported": 1
+      },
+      "grounding_score": 0.444,
+      "citation_validity_rate": 0.909,
+      "parameter_checks_total": 9,
+      "parameter_checks_passed": 4,
+      "mode": "semantic",
+      "semantic_available": true,
+      "labeled_claims": 9,
+      "true_accepts": 4,
+      "false_accepts": 0,
+      "true_rejects": 3,
+      "false_rejects": 2,
+      "verifier_accuracy": 0.778,
+      "catch_rate": 1.0,
+      "false_alarm_rate": 0.333
+    }
+  }
+}

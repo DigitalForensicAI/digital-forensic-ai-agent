@@ -436,7 +436,7 @@ def _select_multi_agent_input(
 
 def _run_multi_agent_pipeline(
     entry: Dict[str, Any],
-    recorrelate: bool = False,
+    recorrelate: bool = True,
     use_rag: bool = False,
     rag_backend: str = "auto",
 ) -> Dict[str, Any]:
@@ -519,7 +519,7 @@ def _run_multi_agent_pipeline(
 
 def _run_sequential_pipeline(
     entry: Dict[str, Any],
-    recorrelate: bool = False,
+    recorrelate: bool = True,
     use_rag: bool = False,
     rag_backend: str = "auto",
     retriever: Optional[Any] = None,
@@ -572,7 +572,7 @@ def _run_sequential_pipeline(
 
 def evaluate_single_incident(
     entry: Dict[str, Any],
-    recorrelate: bool = False,
+    recorrelate: bool = True,
     use_rag: bool = False,
     rag_backend: str = "auto",
     retriever: Optional[Any] = None,
@@ -650,7 +650,7 @@ def run_all_incidents(
     samples_dir: str = "data/samples",
     results_dir: str = "experiments/results",
     selected_ids: Optional[List[str]] = None,
-    recorrelate: bool = False,
+    recorrelate: bool = True,
     use_rag: bool = False,
     rag_backend: str = "auto",
     architecture: str = "auto",
@@ -686,7 +686,7 @@ def main() -> None:
     parser.add_argument("--samples-dir", default="data/samples", help="Directory containing incident datasets")
     parser.add_argument("--results-dir", default="experiments/results", help="Directory for per-incident result JSONs")
     parser.add_argument("--incidents", nargs="*", default=None, help="Optional incident IDs (e.g. incident_01)")
-    parser.add_argument("--recorrelate", action="store_true", help="Re-run MITRE correlation rules on events")
+    parser.add_argument("--replay-labels", action="store_true", help="Keep pre-filled labels in correlations_*.json instead of re-correlating")
     parser.add_argument("--rag", action="store_true", help="Enable Nahal's RAG fallback correlation")
     parser.add_argument("--rag-backend", default="auto", choices=["auto", "hybrid", "dense", "tfidf"], help="RAG retrieval backend")
     parser.add_argument("--architecture", default="auto", choices=["auto", "multi_agent", "sequential_pipeline"], help="Pipeline architecture to evaluate")
@@ -696,7 +696,7 @@ def main() -> None:
         samples_dir=args.samples_dir,
         results_dir=args.results_dir,
         selected_ids=args.incidents,
-        recorrelate=args.recorrelate,
+        recorrelate=not args.replay_labels,
         use_rag=args.rag,
         rag_backend=args.rag_backend,
         architecture=args.architecture,

@@ -1,0 +1,462 @@
+{
+  "incident_id": "incident_03",
+  "case_id": "incident_03",
+  "evaluated_at": "2026-12-29T03:18:18Z",
+  "architecture": "multi_agent",
+  "rag_enabled": true,
+  "rag_backend": "hybrid",
+  "source_path": "data/samples/correlations_incident_03.json",
+  "ground_truth_path": "data/samples/incident_03_ground_truth.json",
+  "pipeline_stats": {
+    "total_events": 16,
+    "graph_nodes": 18,
+    "graph_edges": 2,
+    "hypothesis_stages": 5,
+    "report_rendered_chars": 9272,
+    "handoff_steps": 5,
+    "handoff_log": [
+      {
+        "step": 1,
+        "agent": "CollectorAgent",
+        "next_agent": "CorrelationAgent",
+        "started_at": "2026-12-29T03:17:30.088836+00:00",
+        "events_in": 16,
+        "status": "completed",
+        "events_out": 16,
+        "duration_ms": 0.02
+      },
+      {
+        "step": 2,
+        "agent": "CorrelationAgent",
+        "next_agent": "GraphAgent",
+        "started_at": "2026-12-29T03:17:30.088888+00:00",
+        "events_in": 16,
+        "status": "completed",
+        "events_out": 16,
+        "duration_ms": 14934.607
+      },
+      {
+        "step": 3,
+        "agent": "GraphAgent",
+        "next_agent": "HypothesisAgent",
+        "started_at": "2026-12-29T03:17:45.023526+00:00",
+        "events_in": 16,
+        "status": "completed",
+        "events_out": 16,
+        "duration_ms": 342.826
+      },
+      {
+        "step": 4,
+        "agent": "HypothesisAgent",
+        "next_agent": "VerificationAgent",
+        "started_at": "2026-12-29T03:17:45.366408+00:00",
+        "events_in": 16,
+        "status": "completed",
+        "events_out": 16,
+        "duration_ms": 0.2
+      },
+      {
+        "step": 5,
+        "agent": "VerificationAgent",
+        "next_agent": null,
+        "started_at": "2026-12-29T03:17:45.366630+00:00",
+        "events_in": 16,
+        "status": "completed",
+        "events_out": 16,
+        "duration_ms": 2.923
+      }
+    ]
+  },
+  "correlation": {
+    "ground_truth_available": true,
+    "true_positives": 5,
+    "false_positives": 3,
+    "false_negatives": 6,
+    "precision": 0.625,
+    "recall": 0.455,
+    "f1_score": 0.527,
+    "detected_techniques": [
+      "T1033",
+      "T1057",
+      "T1059.001",
+      "T1059.003",
+      "T1070.004",
+      "T1071.001",
+      "T1078",
+      "T1489"
+    ],
+    "expected_techniques": [
+      "T1033",
+      "T1057",
+      "T1070.004",
+      "T1078",
+      "T1105",
+      "T1110.001",
+      "T1133",
+      "T1135",
+      "T1486",
+      "T1489",
+      "T1490"
+    ],
+    "tp_techniques": [
+      "T1033",
+      "T1057",
+      "T1070.004",
+      "T1078",
+      "T1489"
+    ],
+    "fp_techniques": [
+      "T1059.001",
+      "T1059.003",
+      "T1071.001"
+    ],
+    "fn_techniques": [
+      "T1105",
+      "T1110.001",
+      "T1133",
+      "T1135",
+      "T1486",
+      "T1490"
+    ],
+    "comparison_table": [
+      {
+        "technique_id": "T1033",
+        "detected": true,
+        "expected": true,
+        "status": "True Positive (Correct)"
+      },
+      {
+        "technique_id": "T1057",
+        "detected": true,
+        "expected": true,
+        "status": "True Positive (Correct)"
+      },
+      {
+        "technique_id": "T1059.001",
+        "detected": true,
+        "expected": false,
+        "status": "False Positive (Spurious)"
+      },
+      {
+        "technique_id": "T1059.003",
+        "detected": true,
+        "expected": false,
+        "status": "False Positive (Spurious)"
+      },
+      {
+        "technique_id": "T1070.004",
+        "detected": true,
+        "expected": true,
+        "status": "True Positive (Correct)"
+      },
+      {
+        "technique_id": "T1071.001",
+        "detected": true,
+        "expected": false,
+        "status": "False Positive (Spurious)"
+      },
+      {
+        "technique_id": "T1078",
+        "detected": true,
+        "expected": true,
+        "status": "True Positive (Correct)"
+      },
+      {
+        "technique_id": "T1105",
+        "detected": false,
+        "expected": true,
+        "status": "False Negative (Missed)"
+      },
+      {
+        "technique_id": "T1110.001",
+        "detected": false,
+        "expected": true,
+        "status": "False Negative (Missed)"
+      },
+      {
+        "technique_id": "T1133",
+        "detected": false,
+        "expected": true,
+        "status": "False Negative (Missed)"
+      },
+      {
+        "technique_id": "T1135",
+        "detected": false,
+        "expected": true,
+        "status": "False Negative (Missed)"
+      },
+      {
+        "technique_id": "T1486",
+        "detected": false,
+        "expected": true,
+        "status": "False Negative (Missed)"
+      },
+      {
+        "technique_id": "T1489",
+        "detected": true,
+        "expected": true,
+        "status": "True Positive (Correct)"
+      },
+      {
+        "technique_id": "T1490",
+        "detected": false,
+        "expected": true,
+        "status": "False Negative (Missed)"
+      }
+    ],
+    "breakdown": {
+      "total_events": 16,
+      "suspicious_events": 12,
+      "ioc_matched_events": 6,
+      "unique_techniques": 8,
+      "rule_matched_techniques": [
+        "T1033",
+        "T1057",
+        "T1059.001",
+        "T1059.003",
+        "T1070.004",
+        "T1071.001",
+        "T1078"
+      ],
+      "retrieval_sourced_techniques": [
+        "T1489"
+      ],
+      "retrieval_only_techniques": [
+        "T1489"
+      ]
+    }
+  },
+  "verifiers": {
+    "claim_verifier": {
+      "total_claims": 5,
+      "grounded_claims": 5,
+      "mismatched_claims": 0,
+      "unsupported_claims": 0,
+      "verdict_counts": {
+        "grounded": 5,
+        "mismatched": 0,
+        "unsupported": 0
+      },
+      "grounding_score": 1.0,
+      "citation_validity_rate": 1.0,
+      "parameter_checks_total": 5,
+      "parameter_checks_passed": 5,
+      "mode": null,
+      "semantic_available": null,
+      "labeled_claims": 0,
+      "true_accepts": null,
+      "false_accepts": null,
+      "true_rejects": null,
+      "false_rejects": null,
+      "verifier_accuracy": null,
+      "catch_rate": null,
+      "false_alarm_rate": null
+    },
+    "semantic_lexical": {
+      "total_claims": 5,
+      "grounded_claims": 2,
+      "mismatched_claims": 3,
+      "unsupported_claims": 0,
+      "verdict_counts": {
+        "grounded": 2,
+        "mismatched": 3,
+        "unsupported": 0
+      },
+      "grounding_score": 0.4,
+      "citation_validity_rate": 1.0,
+      "parameter_checks_total": 5,
+      "parameter_checks_passed": 2,
+      "mode": "lexical",
+      "semantic_available": null,
+      "labeled_claims": 0,
+      "true_accepts": null,
+      "false_accepts": null,
+      "true_rejects": null,
+      "false_rejects": null,
+      "verifier_accuracy": null,
+      "catch_rate": null,
+      "false_alarm_rate": null
+    },
+    "semantic_embedding": {
+      "total_claims": 5,
+      "grounded_claims": 4,
+      "mismatched_claims": 1,
+      "unsupported_claims": 0,
+      "verdict_counts": {
+        "grounded": 4,
+        "mismatched": 1,
+        "unsupported": 0
+      },
+      "grounding_score": 0.8,
+      "citation_validity_rate": 1.0,
+      "parameter_checks_total": 5,
+      "parameter_checks_passed": 4,
+      "mode": "semantic",
+      "semantic_available": true,
+      "labeled_claims": 0,
+      "true_accepts": null,
+      "false_accepts": null,
+      "true_rejects": null,
+      "false_rejects": null,
+      "verifier_accuracy": null,
+      "catch_rate": null,
+      "false_alarm_rate": null
+    },
+    "semantic_hybrid": {
+      "total_claims": 5,
+      "grounded_claims": 4,
+      "mismatched_claims": 1,
+      "unsupported_claims": 0,
+      "verdict_counts": {
+        "grounded": 4,
+        "mismatched": 1,
+        "unsupported": 0
+      },
+      "grounding_score": 0.8,
+      "citation_validity_rate": 1.0,
+      "parameter_checks_total": 5,
+      "parameter_checks_passed": 4,
+      "mode": "hybrid",
+      "semantic_available": true,
+      "labeled_claims": 0,
+      "true_accepts": null,
+      "false_accepts": null,
+      "true_rejects": null,
+      "false_rejects": null,
+      "verifier_accuracy": null,
+      "catch_rate": null,
+      "false_alarm_rate": null
+    }
+  },
+  "grounding": {
+    "claim_verifier": {
+      "case_id": "sample_verification",
+      "total_claims": 5,
+      "grounded_claims": 5,
+      "weak_claims": 0,
+      "unsupported_claims": 0,
+      "grounding_score": 1.0,
+      "total_citations": 5,
+      "valid_citations": 5,
+      "citation_validity_rate": 1.0,
+      "flagged_claims": []
+    },
+    "semantic_lexical": {
+      "case_id": "incident_03",
+      "total_claims": 5,
+      "grounded_claims": 2,
+      "weak_claims": 3,
+      "unsupported_claims": 0,
+      "grounding_score": 0.4,
+      "total_citations": 12,
+      "valid_citations": 12,
+      "citation_validity_rate": 1.0,
+      "flagged_claims": [
+        "lockr.exe executed 1 action(s) to run attacker code on SRV-FILE01.",
+        "PERIMETER-FW communicated with external infrastructure via 1 action(s) from PERIMETER-FW.",
+        "net.exe caused impact (e.g. destruction/encryption) via 1 action(s) on SRV-FILE01."
+      ]
+    },
+    "semantic_embedding": {
+      "case_id": "incident_03",
+      "total_claims": 5,
+      "grounded_claims": 4,
+      "weak_claims": 1,
+      "unsupported_claims": 0,
+      "grounding_score": 0.8,
+      "total_citations": 12,
+      "valid_citations": 12,
+      "citation_validity_rate": 1.0,
+      "flagged_claims": [
+        "net.exe caused impact (e.g. destruction/encryption) via 1 action(s) on SRV-FILE01."
+      ]
+    }
+  },
+  "verifier_probe": {
+    "expected_valid": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false
+    ],
+    "claim_verifier": {
+      "total_claims": 8,
+      "grounded_claims": 5,
+      "mismatched_claims": 2,
+      "unsupported_claims": 1,
+      "verdict_counts": {
+        "grounded": 5,
+        "mismatched": 2,
+        "unsupported": 1
+      },
+      "grounding_score": 0.62,
+      "citation_validity_rate": 0.875,
+      "parameter_checks_total": 8,
+      "parameter_checks_passed": 5,
+      "mode": null,
+      "semantic_available": null,
+      "labeled_claims": 8,
+      "true_accepts": 5,
+      "false_accepts": 0,
+      "true_rejects": 3,
+      "false_rejects": 0,
+      "verifier_accuracy": 1.0,
+      "catch_rate": 1.0,
+      "false_alarm_rate": 0.0
+    },
+    "semantic_verifier_lexical": {
+      "total_claims": 8,
+      "grounded_claims": 2,
+      "mismatched_claims": 5,
+      "unsupported_claims": 1,
+      "verdict_counts": {
+        "grounded": 2,
+        "mismatched": 5,
+        "unsupported": 1
+      },
+      "grounding_score": 0.25,
+      "citation_validity_rate": 0.933,
+      "parameter_checks_total": 8,
+      "parameter_checks_passed": 2,
+      "mode": "lexical",
+      "semantic_available": null,
+      "labeled_claims": 8,
+      "true_accepts": 2,
+      "false_accepts": 0,
+      "true_rejects": 3,
+      "false_rejects": 3,
+      "verifier_accuracy": 0.625,
+      "catch_rate": 1.0,
+      "false_alarm_rate": 0.6
+    },
+    "semantic_verifier_semantic": {
+      "total_claims": 8,
+      "grounded_claims": 4,
+      "mismatched_claims": 3,
+      "unsupported_claims": 1,
+      "verdict_counts": {
+        "grounded": 4,
+        "mismatched": 3,
+        "unsupported": 1
+      },
+      "grounding_score": 0.5,
+      "citation_validity_rate": 0.933,
+      "parameter_checks_total": 8,
+      "parameter_checks_passed": 4,
+      "mode": "semantic",
+      "semantic_available": true,
+      "labeled_claims": 8,
+      "true_accepts": 4,
+      "false_accepts": 0,
+      "true_rejects": 3,
+      "false_rejects": 1,
+      "verifier_accuracy": 0.875,
+      "catch_rate": 1.0,
+      "false_alarm_rate": 0.2
+    }
+  }
+}

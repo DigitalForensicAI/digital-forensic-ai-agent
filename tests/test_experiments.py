@@ -90,6 +90,29 @@ class TestExperimentsMetrics(unittest.TestCase):
         self.assertIsNone(res["f1_score"])
         self.assertEqual(res["detected_techniques"], ["T1059.001"])
 
+    def test_compute_correlation_metrics_supports_stages_ground_truth(self):
+        corr = {
+            "case_id": "inc_x",
+            "events": [
+                {"artifact_id": "evt_1", "technique_id": "T1059.001"},
+                {"artifact_id": "evt_2", "technique_id": "T1082"},
+            ],
+        }
+        gt = {
+            "incident_id": "inc_x",
+            "stages": [
+                {"tactic": "Execution", "techniques": [{"technique_id": "T1059.001"}]},
+                {"tactic": "Impact", "techniques": [{"technique_id": "T1486"}]},
+            ],
+        }
+        res = compute_correlation_metrics(corr, gt)
+        self.assertTrue(res["ground_truth_available"])
+        self.assertEqual(res["true_positives"], 1)
+        self.assertEqual(res["false_positives"], 1)
+        self.assertEqual(res["false_negatives"], 1)
+        self.assertEqual(res["precision"], 0.5)
+        self.assertEqual(res["recall"], 0.5)
+
     def test_compute_verifier_metrics_stages_and_labeled_accuracy(self):
         verified = {
             "case_id": "c_ver",

@@ -134,6 +134,26 @@ def extract_correlation_breakdown(
     }
 
 
+def _extract_expected_techniques(
+    ground_truth_data: Optional[Union[Dict[str, Any], List[Any]]],
+) -> List[Any]:
+    """Extract expected techniques from incident_01-style or stages-based ground truth."""
+    if isinstance(ground_truth_data, list):
+        return ground_truth_data
+    if not isinstance(ground_truth_data, dict):
+        return []
+
+    direct = ground_truth_data.get("expected_techniques") or []
+    if direct:
+        return direct
+
+    from_stages: List[Any] = []
+    for stage in ground_truth_data.get("stages") or []:
+        if isinstance(stage, dict):
+            from_stages.extend(stage.get("techniques") or [])
+    return from_stages
+
+
 def compute_correlation_metrics(
     correlations_data: Union[Dict[str, Any], List[Dict[str, Any]]],
     ground_truth_data: Optional[Union[Dict[str, Any], List[Any]]] = None,
@@ -141,12 +161,7 @@ def compute_correlation_metrics(
     """Compute MITRE P/R/F1 against ground truth (if available) plus breakdown."""
     detected = extract_detected_techniques(correlations_data)
     breakdown = extract_correlation_breakdown(correlations_data)
-
-    truth_list: List[Any] = []
-    if isinstance(ground_truth_data, dict):
-        truth_list = ground_truth_data.get("expected_techniques") or []
-    elif isinstance(ground_truth_data, list):
-        truth_list = ground_truth_data
+    truth_list = _extract_expected_techniques(ground_truth_data)
 
     if not truth_list:
         return {
